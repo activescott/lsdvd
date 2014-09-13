@@ -63,7 +63,8 @@ PACKAGE = @PACKAGE@
 VERSION = @VERSION@
 
 bin_PROGRAMS = lsdvd
-lsdvd_SOURCES = lsdvd.c
+lsdvd_SOURCES = lsdvd.c operl.c ohuman.c oxml.c oruby.c lsdvd.h operl.h oxml.h oruby.h
+lsdvd_CFLAGS = -ggdb
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_CLEAN_FILES = 
@@ -74,7 +75,7 @@ DEFS = @DEFS@ -I. -I$(srcdir)
 CPPFLAGS = @CPPFLAGS@
 LDFLAGS = @LDFLAGS@
 LIBS = @LIBS@
-lsdvd_OBJECTS =  lsdvd.o
+lsdvd_OBJECTS =  lsdvd.o operl.o ohuman.o oxml.o oruby.o
 lsdvd_LDADD = $(LDADD)
 lsdvd_DEPENDENCIES = 
 lsdvd_LDFLAGS = 
@@ -237,7 +238,11 @@ distdir: $(DISTFILES)
 	    || cp -p $$d/$$file $(distdir)/$$file || :; \
 	  fi; \
 	done
-lsdvd.o: lsdvd.c
+lsdvd.o: lsdvd.c lsdvd.h
+ohuman.o: ohuman.c lsdvd.h
+operl.o: operl.c operl.h lsdvd.h
+oruby.o: oruby.c oruby.h lsdvd.h
+oxml.o: oxml.c oxml.h lsdvd.h
 
 info-am:
 info: info-am
@@ -311,7 +316,6 @@ all-redirect all-am all installdirs mostlyclean-generic \
 distclean-generic clean-generic maintainer-clean-generic clean \
 mostlyclean distclean maintainer-clean
 
-#AM_INSTALL_PROGRAM_FLAGS=-s
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

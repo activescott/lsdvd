@@ -11,7 +11,7 @@
  *
  *  2003	by Chris Phillips
  *  2003-04-19  Cleanups get_title_name, added dvdtime2msec, added helper macros,
- *              output info structures in form of a Perl module, by Henk Vergonet.
+ *			  output info structures in form of a Perl module, by Henk Vergonet.
  */
 #include <dvdread/ifo_read.h>
 #include <string.h>
@@ -19,40 +19,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
-
-/*
-   Simple helper macros for generating Perl structures
-*/
-static int _lvl = 0;
-static int _lvl_type[256];
-#define INDENT  { int i; for(i=0; i<_lvl; i++) printf("  "); }
-#define DEF(name, x...) {               \
- INDENT;                                \
- printf("%s => ", name);                \
- printf(x); printf(",\n");              \
-}
-#define HASH(name) {                                            \
- INDENT;                                                        \
- (name ?							\
-   printf((_lvl ? "%s => {\n" : "our %%%s = (\n"), name) :	\
-   printf("{\n"));						\
- _lvl++; _lvl_type[_lvl] = 0;                                   \
-}
-#define ARRAY(name) {					\
- INDENT;						\
- printf(_lvl ? "%s => [\n" : "our @%s = (\n", name);	\
- _lvl_type[_lvl] = 1;	_lvl++;				\
-}
-#define RETURN  { _lvl--; INDENT;					\
- opt_p ? printf("%s\n", 						\
-    _lvl ?   (_lvl_type[_lvl] ? "]," : "},")	:	");") : _lvl++;		\
-}
-#define START {		\
-  HASH("lsdvd");	\
-}
-#define STOP {		\
-  while(_lvl) RETURN;	\
-}
+#include "lsdvd.h"
 
 static struct { char code[3];	char name[20];}
 language[] = {
@@ -98,6 +65,7 @@ char *video_height[4] = {"480", "576", "???", "576"};
 char *video_width[4]  = {"720", "704", "352", "352"};
 char *permitted_df[4] = {"P&S + Letter", "Pan&Scan", "Letterbox", "?"};
 char *audio_format[7] = {"ac3", "?", "mpeg1", "mpeg2", "lpcm ", "sdds ", "dts"};
+int   audio_id[7]     = {0x80, 0, 0xC0, 0xC0, 0xA0, 0, 0x88};
 /* 28.9.2003: Chicken run again, it has frequency index of 1.
    According to dvd::rip the frequency is 48000 */
 char *sample_freq[2]  = {"48000", "48000"};
@@ -110,53 +78,72 @@ char* program_name;
 
 int dvdtime2msec(dvd_time_t *dt)
 {
-  double fps = frames_per_s[(dt->frame_u & 0xc0) >> 6];
-  long   ms;
-  ms  = (((dt->hour &   0xf0) >> 3) * 5 + (dt->hour   & 0x0f)) * 3600000;
-  ms += (((dt->minute & 0xf0) >> 3) * 5 + (dt->minute & 0x0f)) * 60000;
-  ms += (((dt->second & 0xf0) >> 3) * 5 + (dt->second & 0x0f)) * 1000;
+	double fps = frames_per_s[(dt->frame_u & 0xc0) >> 6];
+	long   ms;
+	ms  = (((dt->hour &   0xf0) >> 3) * 5 + (dt->hour   & 0x0f)) * 3600000;
+	ms += (((dt->minute & 0xf0) >> 3) * 5 + (dt->minute & 0x0f)) * 60000;
+	ms += (((dt->second & 0xf0) >> 3) * 5 + (dt->second & 0x0f)) * 1000;
 
-  if(fps > 0)
-  ms += ((dt->frame_u & 0x30) >> 3) * 5 + (dt->frame_u & 0x0f) * 1000.0 / fps;
+	if(fps > 0)
+	ms += ((dt->frame_u & 0x30) >> 3) * 5 + (dt->frame_u & 0x0f) * 1000.0 / fps;
 
-  return ms;
+	return ms;
+}
+
+/*
+ * This is used to add up sets of times in the struct. it's not elegant at all
+ * but a quick way to easily add up 4 times at once. tracking the times in usec's 
+ * constantly is easier, but without using math.h, it sucks to actually DO anything with it
+ * also it ***has*** to be better to return the playback_time, not just mess with it like this
+ */
+void converttime(playback_time_t *pt, dvd_time_t *dt)
+{
+	double fps = frames_per_s[(dt->frame_u & 0xc0) >> 6];
+
+	pt->usec = pt->usec + ((dt->frame_u & 0x30) >> 3) * 5 + (dt->frame_u & 0x0f) * 1000.0 / fps;
+	pt->second = pt->second + ((dt->second & 0xf0) >> 3) * 5 + (dt->second & 0x0f);
+	pt->minute = pt->minute + ((dt->minute & 0xf0) >> 3) * 5 + (dt->minute & 0x0f);
+	pt->hour = pt->hour + ((dt->hour &   0xf0) >> 3) * 5 + (dt->hour   & 0x0f);
+
+	if ( pt->usec >= 1000 ) { pt->usec -= 1000; pt->second++; }
+	if ( pt->second >= 60 ) { pt->second -= 60; pt->minute++; }
+	if ( pt->minute > 59 ) { pt->minute -= 60; pt->hour++; }
 }
 
 /*
  *  The following method is based on code from vobcopy, by Robos, with thanks.
  */
-
 int get_title_name(const char* dvd_device, char* title)
 {
-  FILE *filehandle = 0;
-  int  i;
+	FILE *filehandle = 0;
+	int  i;
 
-  if (! (filehandle = fopen(dvd_device, "r"))) {
-    fprintf(stderr, "Couldn't open %s for title\n", dvd_device);
-    strcpy(title, "unknown");
-    return -1;
-  }
+	if (! (filehandle = fopen(dvd_device, "r"))) {
+		fprintf(stderr, "Couldn't open %s for title\n", dvd_device);
+		strcpy(title, "unknown");
+		return -1;
+	}
 
-  if ( fseek(filehandle, 32808, SEEK_SET )) {
-    fclose(filehandle);
-    fprintf(stderr, "Couldn't seek in %s for title\n", dvd_device);
-    strcpy(title, "unknown");
-    return -1;
-  }
+	if ( fseek(filehandle, 32808, SEEK_SET )) {
+		fclose(filehandle);
+		fprintf(stderr, "Couldn't seek in %s for title\n", dvd_device);
+		strcpy(title, "unknown");
+		return -1;
+	}
 
-  if ( 32 != (i = fread(title, 1, 32, filehandle)) ) {
-    fclose(filehandle);
-    fprintf(stderr, "Couldn't read enough bytes for title.\n");
-    strcpy(title, "unknown");
-    return -1;
-  }
+	if ( 32 != (i = fread(title, 1, 32, filehandle)) ) {
+		fclose(filehandle);
+		fprintf(stderr, "Couldn't read enough bytes for title.\n");
+		strcpy(title, "unknown");
+		return -1;
+	}
 
-  fclose (filehandle);
+	fclose (filehandle);
 
-  title[32] = '\0';
-  while(i-- > 2)
-     if(title[i] == ' ') title[i] = '\0';
-  return 0;
+	title[32] = '\0';
+	while(i-- > 2)
+	if(title[i] == ' ') title[i] = '\0';
+	return 0;
 }
 
 char* lang_name(char* code)
@@ -168,21 +155,29 @@ char* lang_name(char* code)
 
 void version()
 {
-  fprintf(stderr, "lsdvd "VERSION" - GPL Copyright (c) 2002, 2003, \"Written\" by Chris Phillips <acid_kewpie@users.sf.net>\n");
+	fprintf(stderr, "lsdvd "VERSION" - GPL Copyright (c) 2002, 2003, 2004, 2005 \"Written\" by Chris Phillips <acid_kewpie@users.sf.net>\n");
 }
 
 void usage()
 {
-  version();
-  fprintf(stderr, "Usage: %s [options] [-t track_number] [dvd path] \n\t Options: extra information on:\n", program_name);
-  fprintf(stderr, "\t-a audio streams\n\t-d cells\n\t-n angles\n\t-c chapters\n\t-s subpictures\n");
-  fprintf(stderr, "\t-v video\n\t-x all information\n\t-p use perl output\n\t-q quiet - no summary totals\n");
-  fprintf(stderr, "\t-h this message\n\t-V version information\n");
+	version();
+	fprintf(stderr, "Usage: %s [options] [-t track_number] [dvd path] \n\nOptions:\n", program_name);
+	fprintf(stderr, "\tExtra information:\n");
+	fprintf(stderr, "\t  -a audio streams\n\t  -d cells\n\t  -n angles\n\t  -c chapters\n\t  -s subpictures\n\t  -P palette\n");
+	fprintf(stderr, "\t  -v video\n\t  -x all information\n\n");
+	fprintf(stderr, "\tFormatting:\n\t  -Oh output as human readable (default)\n\t  -Op output as a Perl hash\n");
+	fprintf(stderr, "\t  -Or output as Ruby\n\t  -Ox output as XML\n\t  -p output as a Perl hash [deprecated]\n\n");
+	fprintf(stderr, "\tOther options:\n");
+	fprintf(stderr, "\t  -q quiet - no summary totals\n");
+	fprintf(stderr, "\t  -h this message\n\t  -V version information\n\n");
 }
+
+int opt_a=0, opt_c=0, opt_n=0, opt_p=0, opt_q=0, opt_s=0, opt_t=0, opt_v=0, opt_x=0, opt_d=0, opt_P=0;
+char opt_O='h';
 
 int main(int argc, char *argv[])
 {
-        char title[33];
+	char title[33];
 	dvd_reader_t *dvd;
 	ifo_handle_t *ifo_zero, **ifo;
 	pgcit_t *vts_pgcit;
@@ -193,37 +188,38 @@ int main(int argc, char *argv[])
 	subp_attr_t *subp_attr;
 	pgc_t *pgc;
 	int i, j, c, titles, cell, vts_ttn, title_set_nr;
- 	char lang_code[2];
+ 	char lang_code[3];
 	char *dvd_device = "/dev/dvd";
 	int has_title = 0, ret = 0;
-        int max_length = 0, max_track = 0;
+	int max_length = 0, max_track = 0;
 	struct stat dvd_stat;
-
-	int opt_a=0, opt_c=0, opt_n=0, opt_p=0, opt_q=0, opt_s=0, opt_t=0, opt_v=0, opt_x=0, opt_d=0;
 
 	program_name = argv[0];
 
-	while ((c = getopt(argc, argv, "acnpqsdvt:xhV?")) != EOF) {
+	while ((c = getopt(argc, argv, "acnpPqsdvt:O:xhV?")) != EOF) {
 		switch (c) {
 		case 'h':
-		case '?':	usage();	return 0;
-		case 'V':	version();	return 0;
-		case 'a':	opt_a = 1;	break;
-		case 'd':	opt_d = 1;	break;
-		case 's':	opt_s = 1;	break;
-		case 'q':	opt_q = 1;	break;
-		case 'c':	opt_c = 1;	break;
-		case 'n':	opt_n = 1;	break;
-		case 'p':	opt_p = 1;	break;
+		case '?':	usage();		return 0;
+		case 'V':	version();		return 0;
+		case 'a':	opt_a = 1;		break;
+		case 'd':	opt_d = 1;		break;
+		case 's':	opt_s = 1;		break;
+		case 'q':	opt_q = 1;		break;
+		case 'c':	opt_c = 1;		break;
+		case 'n':	opt_n = 1;		break;
+		case 'p':	opt_p = 1;		break;
+		case 'P':	opt_P = 1;		break;
 		case 't':	opt_t = atoi(optarg);	break;
-		case 'v':	opt_v = 1;	break;
+		case 'O':	opt_O = optarg[0];	break;
+		case 'v':	opt_v = 1;		break;
 		case 'x':	opt_x = 1;
-		                opt_a = 1;
-		                opt_c = 1;
-                                opt_s = 1;
-                                opt_d = 1;
-                                opt_n = 1;
-                                opt_v = 1;	break;
+				opt_a = 1;
+				opt_c = 1;
+				opt_s = 1;
+				opt_P = 1;
+				opt_d = 1;
+				opt_n = 1;
+				opt_v = 1;		break;
 		}
 	}
 
@@ -242,7 +238,7 @@ int main(int argc, char *argv[])
 	}
 	ifo_zero = ifoOpen(dvd, 0);
 	if ( !ifo_zero ) {
-                fprintf( stderr, "Can't open main ifo!\n");
+		fprintf( stderr, "Can't open main ifo!\n");
 		return 3;
 	}
 
@@ -263,26 +259,29 @@ int main(int argc, char *argv[])
 		return 5;
 	}
 
-        has_title = get_title_name(dvd_device, title);
+	has_title = get_title_name(dvd_device, title);
 
 	vmgi_mat = ifo_zero->vmgi_mat;
 
-	if (opt_p) {
-		START;
-		DEF("device", "'%s'", dvd_device);
-		DEF("title", "'%s'", has_title ? "unknown" : title);
-		DEF("vmg_id", "'%.12s'", vmgi_mat->vmg_identifier);
-		DEF("provider_id", "'%.32s'", vmgi_mat->provider_identifier);
+	struct dvd_info dvd_info;
+		
+	dvd_info.discinfo.device = dvd_device;
+	dvd_info.discinfo.disc_title = has_title ? "unknown" : title;
+	dvd_info.discinfo.vmg_id =  vmgi_mat->vmg_identifier;
+	dvd_info.discinfo.provider_id = vmgi_mat->provider_identifier;
 	
-		ARRAY("track");
-	} else {
-		printf("Disc Title: %s\n", has_title ? "unknown" : title);
-	}
+	dvd_info.title_count = titles;
+	dvd_info.titles = calloc(titles, sizeof(*dvd_info.titles));
+
 	for (j=0; j < titles; j++)
 	{
+
 	if ( opt_t == j+1 || opt_t == 0 ) {
+
 	// GENERAL
 	if (ifo[ifo_zero->tt_srpt->title[j].title_set_nr]->vtsi_mat) {
+
+		dvd_info.titles[j].enabled = 1;
 
 		vtsi_mat   = ifo[ifo_zero->tt_srpt->title[j].title_set_nr]->vtsi_mat;
 		vts_pgcit  = ifo[ifo_zero->tt_srpt->title[j].title_set_nr]->vts_pgcit;
@@ -290,214 +289,159 @@ int main(int argc, char *argv[])
 		vts_ttn = ifo_zero->tt_srpt->title[j].vts_ttn;
 		vmgi_mat = ifo_zero->vmgi_mat;
 		title_set_nr = ifo_zero->tt_srpt->title[j].title_set_nr;
-		//pgc = vts_pgcit->pgci_srp[ifo_zero->tt_srpt->title[j].vts_ttn - 1].pgc;
-		//printf ("this pgcn = %i", ifo[title_set_nr]->vts_ptt_srpt->title[vts_ttn - 1].ptt[0].pgcn - 1);
 		pgc = vts_pgcit->pgci_srp[ifo[title_set_nr]->vts_ptt_srpt->title[vts_ttn - 1].ptt[0].pgcn - 1].pgc;
 
-		if (opt_p) {
- 			HASH(0);
-			DEF("ix", "%d", j+1);
-			DEF("length", "%.3f", dvdtime2msec(&pgc->playback_time)/1000.0);
-			DEF("vts_id", "'%.12s'", vtsi_mat->vts_identifier);
-		} else {
-			printf("Title: %02d, Length: %02x:%02x:%02x ", j+1, pgc->playback_time.hour, pgc->playback_time.minute, pgc->playback_time.second);
-		}
+		dvd_info.titles[j].general.length = dvdtime2msec(&pgc->playback_time)/1000.0;
+		converttime(&dvd_info.titles[j].general.playback_time, &pgc->playback_time);
+		dvd_info.titles[j].general.vts_id = vtsi_mat->vts_identifier;
+				
 		if (dvdtime2msec(&pgc->playback_time) > max_length) {
 			max_length = dvdtime2msec(&pgc->playback_time);
 			max_track = j+1;
 		}
-                
-		if (! opt_q && ! opt_p) {
-		printf("Chapters: %02d, Cells: %02d, ", ifo_zero->tt_srpt->title[j].nr_of_ptts, pgc->nr_of_cells);
-		printf("Audio streams: %02d, Subpictures: %02d", vtsi_mat->nr_of_vts_audio_streams, vtsi_mat->nr_of_vts_subp_streams);
+
+		dvd_info.titles[j].chapter_count_reported = ifo_zero->tt_srpt->title[j].nr_of_ptts;
+		dvd_info.titles[j].cell_count = pgc->nr_of_cells;
+		dvd_info.titles[j].audiostream_count = vtsi_mat->nr_of_vts_audio_streams;
+		dvd_info.titles[j].subtitle_count = vtsi_mat->nr_of_vts_subp_streams;  
+
+		if(opt_v) {
+			dvd_info.titles[j].parameter.vts = ifo_zero->tt_srpt->title[j].title_set_nr;
+			dvd_info.titles[j].parameter.ttn = ifo_zero->tt_srpt->title[j].vts_ttn;
+			dvd_info.titles[j].parameter.fps = frames_per_s[(pgc->playback_time.frame_u & 0xc0) >> 6];
+			dvd_info.titles[j].parameter.format = video_format[video_attr->video_format];
+			dvd_info.titles[j].parameter.aspect = aspect_ratio[video_attr->display_aspect_ratio];
+			dvd_info.titles[j].parameter.width = video_width[video_attr->picture_size];
+			dvd_info.titles[j].parameter.height = video_height[video_attr->video_format];
+			dvd_info.titles[j].parameter.df = permitted_df[video_attr->permitted_df];
+
 		}
 
-		if (! opt_p) { printf("\n"); }
-
-		if (opt_v) {
-                if (opt_p) {
-			DEF("vts", "%d", ifo_zero->tt_srpt->title[j].title_set_nr);
-			DEF("ttn", "%d", ifo_zero->tt_srpt->title[j].vts_ttn);
-			DEF("fps", "%.2f", frames_per_s[(pgc->playback_time.frame_u & 0xc0) >> 6]);
-			DEF("format", "'%s'", video_format[video_attr->video_format]);
-			DEF("aspect", "'%s'", aspect_ratio[video_attr->display_aspect_ratio]);
-			DEF("width", "%s", video_width[video_attr->picture_size]);
-			DEF("height", "%s", video_height[video_attr->video_format]);
-			DEF("df", "'%s'", permitted_df[video_attr->permitted_df]);
-                } else {
-                	printf("\tVTS: %02d, TTN: %02d, ", ifo_zero->tt_srpt->title[j].title_set_nr, ifo_zero->tt_srpt->title[j].vts_ttn);
-	                printf("FPS: %.2f, ", frames_per_s[(pgc->playback_time.frame_u & 0xc0) >> 6]);
-        	        printf("Format: %s, Aspect ratio: %s, ", video_format[video_attr->video_format], aspect_ratio[video_attr->display_aspect_ratio]);
-	                printf("Width: %s, Height: %s, ", video_width[video_attr->picture_size], video_height[video_attr->video_format]);
-	                printf("DF: %s\n", permitted_df[video_attr->permitted_df]);
-		}
+		// PALETTE
+		if (opt_P) {
+			dvd_info.titles[j].palette = malloc(16 * sizeof(int));
+        	        for (i=1; i < 18; i++) { dvd_info.titles[j].palette[i] = pgc->palette[i]; }
+		} else {
+			dvd_info.titles[j].palette = NULL;
 		}
 
 		// ANGLES
+
 		if (opt_n) {
-		if (opt_p) {	
-			DEF("angles", "%d", ifo_zero->tt_srpt->title[j].nr_of_angles);
+			dvd_info.titles[j].angle_count = ifo_zero->tt_srpt->title[j].nr_of_angles;
 		} else {
-	                printf("\tNumber of Angles: %d\n", ifo_zero->tt_srpt->title[j].nr_of_angles);
-		}
+			dvd_info.titles[j].angle_count = 0;
 		}
 
 		// AUDIO
+
 		if (opt_a) {
-		if (opt_p) {
-			ARRAY("audio");
-			for (i=0; i<vtsi_mat->nr_of_vts_audio_streams; i++)
+
+			dvd_info.titles[j].audiostreams = calloc(dvd_info.titles[j].audiostream_count, sizeof(*dvd_info.titles[j].audiostreams));
+
+			for (i=0; i<dvd_info.titles[j].audiostream_count; i++)
 			{
 				audio_attr = &vtsi_mat->vts_audio_attr[i];
 				sprintf(lang_code, "%c%c", audio_attr->lang_code>>8, audio_attr->lang_code & 0xff);
 				if (!lang_code[0]) { lang_code[0] = 'x'; lang_code[1] = 'x'; }
-				HASH(0);
-				DEF("ix", "%d", i+1);
-				DEF("langcode", "'%s'", lang_code);
-				DEF("language", "'%s'", lang_name(lang_code));
-				DEF("format", "'%s'", audio_format[audio_attr->audio_format]);
-				DEF("frequency", "%s", sample_freq[audio_attr->sample_frequency]);
-				DEF("quantization", "'%s'", quantization[audio_attr->quantization]);
-				DEF("channels", "%d", audio_attr->channels+1);
-				DEF("ap_mode", "%d", audio_attr->application_mode);
-				DEF("content", "'%s'", audio_type[audio_attr->lang_extension]);
-				RETURN;
+
+				dvd_info.titles[j].audiostreams[i].langcode = strdup(lang_code);
+				dvd_info.titles[j].audiostreams[i].language = lang_name(lang_code);
+				dvd_info.titles[j].audiostreams[i].format = audio_format[audio_attr->audio_format];
+				dvd_info.titles[j].audiostreams[i].frequency = sample_freq[audio_attr->sample_frequency];
+				dvd_info.titles[j].audiostreams[i].quantization = quantization[audio_attr->quantization];
+				dvd_info.titles[j].audiostreams[i].channels = audio_attr->channels+1;
+				dvd_info.titles[j].audiostreams[i].ap_mode = audio_attr->application_mode;
+				dvd_info.titles[j].audiostreams[i].content = audio_type[audio_attr->lang_extension];
+				dvd_info.titles[j].audiostreams[i].streamid = audio_id[audio_attr->audio_format] + i;
 			}
-			RETURN; 
 		} else {
-			for (i=0; i<vtsi_mat->nr_of_vts_audio_streams; i++)
-                	{
-                        	audio_attr = &vtsi_mat->vts_audio_attr[i];
-                        	sprintf(lang_code, "%c%c", audio_attr->lang_code>>8, audio_attr->lang_code & 0xff);
-	                        if (!lang_code[0]) { lang_code[0] = 'x'; lang_code[1] = 'x'; }
-		                printf("\tAudio: %d, Language: %s - %s, ", i +1 , lang_code, lang_name(lang_code));
-       	                	printf("Format: %s, ", audio_format[audio_attr->audio_format]);
-				printf("Frequency: %s, ", sample_freq[audio_attr->sample_frequency]);
-                       		printf("Quantization: %s, ", quantization[audio_attr->quantization]);
-                	        printf("Channels: %d, AP: %d, ", audio_attr->channels+1, audio_attr->application_mode);
-                	        printf("Content: %s", audio_type[audio_attr->lang_extension]);
-                        	printf("\n");
-                	}
-		}
+			dvd_info.titles[j].audiostreams = NULL;
 		}
 
 		// CHAPTERS
+
 		cell = 0;
 		if (opt_c) {
-		if (opt_p) {
-			ARRAY("chapter");
+			dvd_info.titles[j].chapter_count = pgc->nr_of_programs;
+			dvd_info.titles[j].chapters = calloc(dvd_info.titles[j].chapter_count, sizeof(*dvd_info.titles[j].chapters));
+
+						int ms;
 			for (i=0; i<pgc->nr_of_programs; i++)
-			{
-				int ms=0;
-				int next = pgc->program_map[i+1];
+			{	   
+				ms=0;
+				int next = pgc->program_map[i+1];   
 				if (i == pgc->nr_of_programs - 1) next = pgc->nr_of_cells + 1;
+
 				while (cell < next - 1)
 				{
 					ms = ms + dvdtime2msec(&pgc->cell_playback[cell].playback_time);
+		               		converttime(&dvd_info.titles[j].chapters[i].playback_time, &pgc->cell_playback[cell].playback_time);
 					cell++;
 				}
-				HASH(0);
-				DEF("ix", "%d", i+1);
-				DEF("length", "%.3f", ms/1000.0);
-				DEF("startcell", "%d", pgc->program_map[i]);
-				RETURN;
+				dvd_info.titles[j].chapters[i].startcell = pgc->program_map[i];
+				dvd_info.titles[j].chapters[i].length = ms * 0.001;
+
+
 			}
-			RETURN;
-		} else {
-			for (i=0; i<pgc->nr_of_programs; i++)
-	                {
-       				int second=0, minute=0, hour=0, tmp;
-	                        char hex[2];
-	                        int next = pgc->program_map[i+1];
-	                        if (i == pgc->nr_of_programs - 1) next = pgc->nr_of_cells + 1;
-	                        while (cell < next - 1)
-	                        {
-	                                sprintf(hex, "%02x", pgc->cell_playback[cell].playback_time.second);
-	                                tmp = second + atoi(hex);
-	                                minute = minute + (tmp / 60);
-	                                second = tmp % 60;
-	                                sprintf(hex, "%02x", pgc->cell_playback[cell].playback_time.minute);
-	                                tmp = minute + atoi(hex);
-        	                        hour = hour + (tmp / 60);
-	                                minute = tmp % 60;
-	                                cell++;
-	                        }
-                        printf("\tChapter: %02d, Length: %02d:%02d:%02d, Start Cell: %02d\n", i+1, hour, minute, second, pgc->program_map[i]);
-        	        }
-		}
 		}
 
 		// CELLS
+
+
+		dvd_info.titles[j].cells = calloc(dvd_info.titles[j].cell_count, sizeof(*dvd_info.titles[j].cells));
+
 		if (opt_d) {
-		if (opt_p) {
-			ARRAY("cell");
 			for (i=0; i<pgc->nr_of_cells; i++)
 			{
-				HASH(0);
-				DEF("ix", "%d", i+1);
-				DEF("length", "%.3f", dvdtime2msec(&pgc->cell_playback[i].playback_time)/1000.0);
-				RETURN;
+				dvd_info.titles[j].cells[i].length = dvdtime2msec(&pgc->cell_playback[i].playback_time)/1000.0;
+                                converttime(&dvd_info.titles[j].cells[i].playback_time, &pgc->cell_playback[i].playback_time);
 			}
-			RETURN;
 		} else {
-			for (i=0; i<pgc->nr_of_cells; i++)   
-	                {
-                        	printf("\tCell: %02d, Length: %02x:%02x:%02x\n", i+1, pgc->cell_playback[i].playback_time.hour,  
-						pgc->cell_playback[i].playback_time.minute, pgc->cell_playback[i].playback_time.second);
-	                }
-		}
+			dvd_info.titles[j].cells = NULL;
 		}
 
 		// SUBTITLES
+
+		dvd_info.titles[j].subtitles = calloc(dvd_info.titles[j].subtitle_count, sizeof(*dvd_info.titles[j].subtitles));
+
 		if (opt_s) {
-		if (opt_p) {
-			ARRAY("subp");
 			for (i=0; i<vtsi_mat->nr_of_vts_subp_streams; i++)
 			{
 				subp_attr = &vtsi_mat->vts_subp_attr[i];
 				sprintf(lang_code, "%c%c", subp_attr->lang_code>>8, subp_attr->lang_code & 0xff);
 				if (!lang_code[0]) { lang_code[0] = 'x'; lang_code[1] = 'x'; }
-	
-				HASH(0);
-				DEF("ix", "%d", i+1);
-				DEF("langcode", "'%s'", lang_code);
-				DEF("language", "'%s'", lang_name(lang_code));
-				DEF("content", "'%s'", subp_type[subp_attr->lang_extension]);
-				RETURN;
+				
+				dvd_info.titles[j].subtitles[i].langcode = strdup(lang_code);
+				dvd_info.titles[j].subtitles[i].language = lang_name(lang_code);
+				dvd_info.titles[j].subtitles[i].content = subp_type[subp_attr->lang_extension];
+				dvd_info.titles[j].subtitles[i].streamid = 0x20 + i;				
 			}
-			RETURN;
 		} else {
-			for (i=0; i<vtsi_mat->nr_of_vts_subp_streams; i++)
-	                {
-	                        subp_attr = &vtsi_mat->vts_subp_attr[i];
-	                        sprintf(lang_code, "%c%c", subp_attr->lang_code>>8, subp_attr->lang_code & 0xff);
-	                        if (!lang_code[0]) { lang_code[0] = 'x'; lang_code[1] = 'x'; }
-	                        printf("\tSubtitle: %02d, Language: %s - %s, ", i+1, lang_code, lang_name(lang_code));
-	                        printf("Content: %s", subp_type[subp_attr->lang_extension]);
-	                        printf("\n");  
-	                }
+			dvd_info.titles[j].subtitles = NULL;
 		}
-		}
-	RETURN;	
-	}
-	if ( ! opt_p && (opt_a || opt_c || opt_p || opt_s || opt_n)) printf("\n");
-	}
-	}
-	RETURN;
-	if (! opt_t) {
-		if (opt_p) {
-			DEF("longest_track", "%d", max_track);
-		} else {
-			printf("Longest track: %d\n", max_track);
+
+ 	} // if vtsi_mat
+	} // if not -t
+	} // for each title
+	
+	if (! opt_t) { dvd_info.longest_track = max_track; }
+
+	if (opt_p) {
+		operl_print(&dvd_info);
+	} else {
+		switch(opt_O) {
+			case 'p':	operl_print(&dvd_info);		break;
+			case 'x':	oxml_print(&dvd_info);		break;
+			case 'r':	oruby_print(&dvd_info);		break;
+			default :	ohuman_print(&dvd_info);	break;
 		}
 	}
 
-        for (i=1; i <= ifo_zero->vts_atrt->nr_of_vtss; i++) {
-		ifoClose(ifo[i]);
-	}
+	for (i=1; i <= ifo_zero->vts_atrt->nr_of_vtss; i++) { ifoClose(ifo[i]);	}
+
 	ifoClose(ifo_zero);
 	DVDClose(dvd);
 
-	STOP;
 	return 0;
 }

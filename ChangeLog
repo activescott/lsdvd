@@ -1,3 +1,15 @@
+
+15/10/04 - 0.15
+
+abstraction of dvd contents to new struct
+addition of xml output
+additional -O option
+stream ids and osd palette added
+
+24/09/03 - 0.10
+
+code cleanups
+
 26/04/03 - 0.9
 
 Large restructuring to encorporate perl patch by Henk Vergonet, thanks
