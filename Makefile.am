@@ -1,3 +1,4 @@
 bin_PROGRAMS = lsdvd
-lsdvd_SOURCES = lsdvd.c operl.c ohuman.c oxml.c oruby.c lsdvd.h operl.h oxml.h oruby.h
+lsdvd_SOURCES = lsdvd.c ocode.c ohuman.c oxml.c lsdvd.h oxml.h ocode.h lsdvd.1
 lsdvd_CFLAGS = -ggdb
+man_MANS = lsdvd.1

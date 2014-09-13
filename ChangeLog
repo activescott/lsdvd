@@ -1,4 +1,9 @@
 
+12/12/05 - 0.16
+
+Addition of #include <stdint.h> to support newer libdvdread versions
+Abstraction of code to new generic interface - many thanks to Michael Haggerty, sorry it took so long
+
 15/10/04 - 0.15
 
 abstraction of dvd contents to new struct

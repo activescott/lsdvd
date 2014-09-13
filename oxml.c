@@ -12,22 +12,38 @@ int XMLDEF_(char *name, const char *format, ...) {
 	vprintf(format, argp);
 	va_end(argp);
 	printf("</%s>\n", name);
+	return 0;
 }
 
-int XMLBOX_(char *name) {
+// int XMLBOX_(char *name) {
+//	XMLINDENT;
+//	printf("<%s>\n", name);
+//	_xlvl++; 
+//	_xlvl_type[_xlvl] = malloc(20 * sizeof(char));
+//	sprintf(_xlvl_type[_xlvl], "</%s>", name);
+//	return 0;
+//}
+
+//void XMLRETURN_()  {
+//	_xlvl--; 
+//	XMLINDENT;
+//	printf("%s\n", _xlvl_type[_xlvl+1] );
+//	free(_xlvl_type[_xlvl+1]);
+//}
+
+void XMLBOX_(char *name) {
 	XMLINDENT;
 	printf("<%s>\n", name);
-	_xlvl++; 
-	_xlvl_type[_xlvl] = malloc(20 * sizeof(char));
-	sprintf(_xlvl_type[_xlvl], "</%s>", name);
+	_xlvl++;
+	_xlvl_type[_xlvl] = name;
 }
 
 void XMLRETURN_()  {
-	_xlvl--; 
+	_xlvl--;
 	XMLINDENT;
-	printf("%s\n", _xlvl_type[_xlvl+1] );
-	free(_xlvl_type[_xlvl+1]);
+	printf("</%s>\n", _xlvl_type[_xlvl+1]);
 }
+
 
 void XMLSTART_() {
 	printf("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
