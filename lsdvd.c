@@ -78,10 +78,12 @@ double frames_per_s[4] = {-1.0, 25.00, -1.0, 29.97};
 
 char* program_name;
 
-//extern void operl_print(struct dvd_info *dvd_info);
-//extern void oxml_print(struct dvd_info *dvd_info);
-//extern void oruby_print(struct dvd_info *dvd_info);
-//extern void ohuman_print(struct dvd_info *dvd_info);
+#if 0
+extern void operl_print(struct dvd_info *dvd_info);
+extern void oxml_print(struct dvd_info *dvd_info);
+extern void oruby_print(struct dvd_info *dvd_info);
+extern void ohuman_print(struct dvd_info *dvd_info);
+#endif
 
 int dvdtime2msec(dvd_time_t *dt)
 {
@@ -187,7 +189,7 @@ void usage()
 	fprintf(stderr, "\t  -Oy output as Python\n");
 	fprintf(stderr, "\t  -Or output as Ruby\n");
 	fprintf(stderr, "\t  -Ox output as XML\n");
-	//fprintf(stderr, "\t  -p output as Perl [deprecated]\n");
+	/* fprintf(stderr, "\t  -p output as Perl [deprecated]\n"); */
 	fprintf(stderr, "\n");
 	fprintf(stderr, "\tOther options:\n");
 	fprintf(stderr, "\t  -q quiet - no summary totals\n");
@@ -324,7 +326,7 @@ int main(int argc, char *argv[])
 
 	if ( opt_t == j+1 || opt_t == 0 ) {
 
-	// GENERAL
+	/* GENERAL */
 	if (ifo[ifo_zero->tt_srpt->title[j].title_set_nr]->vtsi_mat) {
 
 		dvd_info.titles[j].enabled = 1;
@@ -363,7 +365,7 @@ int main(int argc, char *argv[])
 
 		}
 
-		// PALETTE
+		/* PALETTE */
 		if (opt_P) {
 			const int palsize = 16;
 			dvd_info.titles[j].palette = malloc(palsize * sizeof(int));
@@ -372,7 +374,7 @@ int main(int argc, char *argv[])
 			dvd_info.titles[j].palette = NULL;
 		}
 
-		// ANGLES
+		/* ANGLES */
 
 		if (opt_n) {
 			dvd_info.titles[j].angle_count = ifo_zero->tt_srpt->title[j].nr_of_angles;
@@ -380,7 +382,7 @@ int main(int argc, char *argv[])
 			dvd_info.titles[j].angle_count = 0;
 		}
 
-		// AUDIO
+		/* AUDIO */
 
 		if (opt_a) {
 
@@ -406,7 +408,7 @@ int main(int argc, char *argv[])
 			dvd_info.titles[j].audiostreams = NULL;
 		}
 
-		// CHAPTERS
+		/* CHAPTERS */
 
 		cell = 0;
 		if (opt_c) {
@@ -433,7 +435,7 @@ int main(int argc, char *argv[])
 			}
 		}
 
-		// CELLS
+		/* CELLS */
 
 
 		dvd_info.titles[j].cells = calloc(dvd_info.titles[j].cell_count, sizeof(*dvd_info.titles[j].cells));
@@ -448,7 +450,7 @@ int main(int argc, char *argv[])
 			dvd_info.titles[j].cells = NULL;
 		}
 
-		// SUBTITLES
+		/* SUBTITLES */
 
 		dvd_info.titles[j].subtitles = calloc(dvd_info.titles[j].subtitle_count, sizeof(*dvd_info.titles[j].subtitles));
 
@@ -468,9 +470,9 @@ int main(int argc, char *argv[])
 			dvd_info.titles[j].subtitles = NULL;
 		}
 
- 	} // if vtsi_mat
-	} // if not -t
-	} // for each title
+ 	} /* if vtsi_mat */
+	} /* if not -t */
+	} /* for each title */
 	
 	if (! opt_t) { dvd_info.longest_track = max_track; }
 

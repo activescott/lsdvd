@@ -37,7 +37,7 @@ struct dvd_info {
 			char *height;
 			char *df;
 		} parameter;
-		int angle_count; // no real angle detail is available... but hey.
+		int angle_count; /* no real angle detail is available... but hey. */
 		int audiostream_count;
 		struct {
 			char *langcode;
@@ -50,8 +50,8 @@ struct dvd_info {
 			char *content;
 			int streamid;
 		} *audiostreams;
-		int chapter_count_reported; // This value is sometimes wrong
-		int chapter_count; //This value is real
+		int chapter_count_reported; /* This value is sometimes wrong */
+		int chapter_count; /* This value is real */
 		struct {
 			float length;
 			playback_time_t playback_time;
