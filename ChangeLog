@@ -1,3 +1,7 @@
+2014-xx-xx 0.17
+
+ * Make sure the array size and the array limit used when initialising
+   the palette size is the same.
 
 12/12/05 - 0.16
 
