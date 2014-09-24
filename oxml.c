@@ -3,7 +3,7 @@
 static int _xlvl = 0;
 char *_xlvl_type[256];
 
-int XMLDEF_(char *name, const char *format, ...) {
+static int XMLDEF_(char *name, const char *format, ...) {
 	va_list argp;
 	XMLINDENT;
 	printf("<%s>", name);
@@ -15,7 +15,7 @@ int XMLDEF_(char *name, const char *format, ...) {
 	return 0;
 }
 
-// int XMLBOX_(char *name) {
+// static int XMLBOX_(char *name) {
 //	XMLINDENT;
 //	printf("<%s>\n", name);
 //	_xlvl++; 
@@ -24,33 +24,33 @@ int XMLDEF_(char *name, const char *format, ...) {
 //	return 0;
 //}
 
-//void XMLRETURN_()  {
+// static void XMLRETURN_(void)  {
 //	_xlvl--; 
 //	XMLINDENT;
 //	printf("%s\n", _xlvl_type[_xlvl+1] );
 //	free(_xlvl_type[_xlvl+1]);
 //}
 
-void XMLBOX_(char *name) {
+static void XMLBOX_(char *name) {
 	XMLINDENT;
 	printf("<%s>\n", name);
 	_xlvl++;
 	_xlvl_type[_xlvl] = name;
 }
 
-void XMLRETURN_()  {
+static void XMLRETURN_(void)  {
 	_xlvl--;
 	XMLINDENT;
 	printf("</%s>\n", _xlvl_type[_xlvl+1]);
 }
 
 
-void XMLSTART_() {
+static void XMLSTART_(void) {
 	printf("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
 	XMLBOX("lsdvd");
 }
 
-void XMLSTOP_() {
+static void XMLSTOP_(void) {
 	while(_xlvl) XMLRETURN;
 }
 

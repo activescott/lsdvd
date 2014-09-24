@@ -85,7 +85,7 @@ extern void oruby_print(struct dvd_info *dvd_info);
 extern void ohuman_print(struct dvd_info *dvd_info);
 #endif
 
-int dvdtime2msec(dvd_time_t *dt)
+static int dvdtime2msec(dvd_time_t *dt)
 {
 	double fps = frames_per_s[(dt->frame_u & 0xc0) >> 6];
 	long   ms;
@@ -105,7 +105,7 @@ int dvdtime2msec(dvd_time_t *dt)
  * constantly is easier, but without using math.h, it sucks to actually DO anything with it
  * also it ***has*** to be better to return the playback_time, not just mess with it like this
  */
-void converttime(playback_time_t *pt, dvd_time_t *dt)
+static void converttime(playback_time_t *pt, dvd_time_t *dt)
 {
 	double fps = frames_per_s[(dt->frame_u & 0xc0) >> 6];
 
@@ -122,7 +122,7 @@ void converttime(playback_time_t *pt, dvd_time_t *dt)
 /*
  *  The following method is based on code from vobcopy, by Robos, with thanks.
  */
-int get_title_name(const char* dvd_device, char* title)
+static int get_title_name(const char* dvd_device, char* title)
 {
 	FILE *filehandle = 0;
 	int  i;
@@ -155,19 +155,19 @@ int get_title_name(const char* dvd_device, char* title)
 	return 0;
 }
 
-char* lang_name(char* code)
+static char* lang_name(char* code)
 {
 	int k=0;
 	while (memcmp(language[k].code, code, 2) && language[k].name[0] ) { k++; }
 	return language[k].name;
 }
 
-void version()
+static void version(void)
 {
 	fprintf(stderr, "lsdvd "VERSION" - GPL Copyright (c) 2002, 2003, 2004, 2005 \"Written\" by Chris Phillips <acid_kewpie@users.sf.net>\n");
 }
 
-void usage()
+static void usage(void)
 {
 	version();
 	fprintf(stderr, "Usage: %s [options] [-t track_number] [dvd path] \n", program_name);
@@ -201,7 +201,7 @@ void usage()
 int opt_a=0, opt_c=0, opt_n=0, opt_p=0, opt_q=0, opt_s=0, opt_t=0, opt_v=0, opt_x=0, opt_d=0, opt_P=0;
 char opt_O='h';
 
-char output_option(char *arg)
+static char output_option(char *arg)
 {
 	if (strlen(arg) == 1) {
 		return arg[0];

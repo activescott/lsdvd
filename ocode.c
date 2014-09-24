@@ -132,17 +132,17 @@ static void ADEF_(const char *format, ...) {
         printf(syntax->adef_sep);
 }
 
-static void RETURN_()  {
+static void RETURN_(void)  {
         _lvl--;
         INDENT;
         printf(_lvl_return[_lvl]);
 }
 
-static void START_() {
+static void START_(void) {
         HASH("lsdvd");
 }
 
-static void STOP_() {
+static void STOP_(void) {
         while(_lvl) RETURN;
 }
 
