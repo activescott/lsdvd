@@ -5,7 +5,7 @@ CFLAGS="$CFLAGS -g -D_FILE_OFFSET_BITS=64"
 AC_PROG_CC
 
 if eval "test x$GCC = xyes"; then # Enable warnings when using GCC
-  CFLAGS="$CFLAGS -W -Wall -Wcast-align -Wcast-qual -Wpointer-arith -Wreturn-type -Wmissing-declarations -Wmissing-prototypes -Wstrict-prototypes"
+  CFLAGS="$CFLAGS -W -Wall -Wcast-align -Wcast-qual -Wpointer-arith -Wreturn-type -Wmissing-declarations -Wmissing-prototypes -Wstrict-prototypes -Wformat -Werror=format-security"
 fi
 
 AC_CHECK_LIB(dvdread, DVDOpen, , AC_MSG_ERROR([libdvdread not found!]))
