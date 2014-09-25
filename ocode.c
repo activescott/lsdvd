@@ -115,7 +115,7 @@ static void ARRAY_(char *name) {
         if (_lvl) {
 		printf(syntax->array_inner, name);
 		printf(_lvl_return[_lvl]);
-		//sprintf(_lvl_return[_lvl], syntax->return_array_inner, name);
+		/*sprintf(_lvl_return[_lvl], syntax->return_array_inner, name);*/
         } else {
                 printf(syntax->array_outer, name);
                 _lvl_return[_lvl] = syntax->return_array_outer;
@@ -165,7 +165,7 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
         {
         if ( opt_t == j+1 || opt_t == 0 ) {
 
-        // GENERAL
+        /* GENERAL */
         if (dvd_info->titles[j].enabled) {
 
                 HASH(0);
@@ -184,7 +184,7 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
                         DEF("df", "'%s'", dvd_info->titles[j].parameter.df);
                 }
 
-                // PALETTE
+                /* PALETTE */
                 if (dvd_info->titles[j].palette != NULL) {
                         ARRAY("palette");
                         for (i=0; i < 16; i++) {
@@ -193,12 +193,12 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
                         RETURN;
                 }
 
-                // ANGLES
-                if (dvd_info->titles[j].angle_count) { // poor check, but there's no other info anyway.
+                /* ANGLES */
+                if (dvd_info->titles[j].angle_count) { /* poor check, but there's no other info anyway. */
                         DEF("angles", "%d", dvd_info->titles[j].angle_count);
                 }
 
-                // AUDIO
+                /* AUDIO */
                 if (dvd_info->titles[j].audiostreams != NULL ) {
                         ARRAY("audio");
                         for (i=0; i<dvd_info->titles[j].audiostream_count; i++)
@@ -219,7 +219,7 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
                         RETURN;
                 }
 
-                // CHAPTERS
+                /* CHAPTERS */
                 if (dvd_info->titles[j].chapters != NULL) {
                         /* This should probably be "chapters": */
                         ARRAY("chapter");
@@ -234,7 +234,7 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
                         RETURN;
                 }
 
-                // CELLS
+                /* CELLS */
                 if (dvd_info->titles[j].cells != NULL) {
                         ARRAY("cell");
                         for (i=0; i<dvd_info->titles[j].cell_count; i++)
@@ -247,7 +247,7 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
                         RETURN;
                 }
 
-                // SUBTITLES
+                /* SUBTITLES */
                 if (dvd_info->titles[j].subtitles != NULL) {
                         ARRAY("subp");
                         for (i=0; i<dvd_info->titles[j].subtitle_count; i++)

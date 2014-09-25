@@ -10,16 +10,18 @@ void ohuman_print(struct dvd_info *dvd_info) {
 	{
 	if ( opt_t == j+1 || opt_t == 0 ) {
 		
-		//GENERAL
+		/* GENERAL */
 		printf("Title: %02d, Length: %02d:%02d:%02d.%03d ", j+1,
 				dvd_info->titles[j].general.playback_time.hour,
 				dvd_info->titles[j].general.playback_time.minute,
 				dvd_info->titles[j].general.playback_time.second,
 				dvd_info->titles[j].general.playback_time.usec);
-//				(int)dvd_info->titles[j].general.length / 3600,
-//				(int)(dvd_info->titles[j].general.length / 60) % 60,
-//				(float)((int)(dvd_info->titles[j].general.length * 1000) % 6000) / 1000); //,
-//				dvd_info->titles[j].general.length);
+#if 0
+				(int)dvd_info->titles[j].general.length / 3600,
+				(int)(dvd_info->titles[j].general.length / 60) % 60,
+				(float)((int)(dvd_info->titles[j].general.length * 1000) % 6000) / 1000); //,
+				dvd_info->titles[j].general.length);
+#endif
 		printf("Chapters: %02d, Cells: %02d, ", dvd_info->titles[j].chapter_count_reported, dvd_info->titles[j].cell_count);
 		printf("Audio streams: %02d, Subpictures: %02d", dvd_info->titles[j].audiostream_count, dvd_info->titles[j].subtitle_count);
 		printf("\n"); 
@@ -32,7 +34,7 @@ void ohuman_print(struct dvd_info *dvd_info) {
 			printf("DF: %s\n", dvd_info->titles[j].parameter.df);
 		}
 
-                // PALETTE
+                /* PALETTE */
                 if (dvd_info->titles[j].palette != NULL ) {
                         printf("\tPalette: ");
                         for (i=0; i < 16; i++) {
@@ -42,12 +44,12 @@ void ohuman_print(struct dvd_info *dvd_info) {
                 }
 
 
-		// ANGLES
+		/* ANGLES */
 		if (dvd_info->titles[j].angle_count) {
 			printf("\tNumber of Angles: %d\n", dvd_info->titles[j].angle_count);
 		}
 
-		// AUDIO
+		/* AUDIO */
 		if (dvd_info->titles[j].audiostreams != NULL) {
 			for (i=0; i<dvd_info->titles[j].audiostream_count; i++)
 			{
@@ -63,16 +65,18 @@ void ohuman_print(struct dvd_info *dvd_info) {
 			}
 		}
 
-		// CHAPTERS
+		/* CHAPTERS */
 		if (dvd_info->titles[j].chapters != NULL) {
 			for (i=0; i<dvd_info->titles[j].chapter_count; i++)
 			{
-//				printf("\tChapter: %02d, Length: %02d:%02d:%02d.%03d, Start Cell: %02d\n", i+1,
-//						(int)dvd_info->titles[j].chapters[i].length / 3600,
-//						(int)(dvd_info->titles[j].chapters[i].length / 60 ) % 60,
-//						(int)(dvd_info->titles[j].chapters[i].length) % 60,
-//						(int)(dvd_info->titles[j].chapters[i].length*1000) % 1000,
-//						dvd_info->titles[j].chapters[i].startcell);
+#if 0
+				printf("\tChapter: %02d, Length: %02d:%02d:%02d.%03d, Start Cell: %02d\n", i+1,
+						(int)dvd_info->titles[j].chapters[i].length / 3600,
+						(int)(dvd_info->titles[j].chapters[i].length / 60 ) % 60,
+						(int)(dvd_info->titles[j].chapters[i].length) % 60,
+						(int)(dvd_info->titles[j].chapters[i].length*1000) % 1000,
+						dvd_info->titles[j].chapters[i].startcell);
+#endif
 				printf("\tChapter: %02d, Length: %02d:%02d:%02d.%03d, Start Cell: %02d\n", i+1,
 						dvd_info->titles[j].chapters[i].playback_time.hour,
 						dvd_info->titles[j].chapters[i].playback_time.minute,
@@ -82,15 +86,17 @@ void ohuman_print(struct dvd_info *dvd_info) {
 			}
 		}
 
-		// CELLS
+		/* CELLS */
 		if (dvd_info->titles[j].cells != NULL) {
 			for (i=0; i<dvd_info->titles[j].cell_count; i++)   
 			{
-//				printf("\tCell: %02d, Length: %02d:%02d:%02d.%03d\n", i+1, 
-//						(int)dvd_info->titles[j].cells[i].length / 3600,
-//						(int)(dvd_info->titles[j].cells[i].length / 60 ) % 60,
-//						(int)(dvd_info->titles[j].cells[i].length) % 60,
-//						(int)(dvd_info->titles[j].cells[i].length*1000) % 1000);
+#if 0
+				printf("\tCell: %02d, Length: %02d:%02d:%02d.%03d\n", i+1, 
+						(int)dvd_info->titles[j].cells[i].length / 3600,
+						(int)(dvd_info->titles[j].cells[i].length / 60 ) % 60,
+/						(int)(dvd_info->titles[j].cells[i].length) % 60,
+						(int)(dvd_info->titles[j].cells[i].length*1000) % 1000);
+#endif
 				printf("\tCell: %02d, Length: %02d:%02d:%02d.%03d\n", i+1, 
 						dvd_info->titles[j].cells[i].playback_time.hour,
 						dvd_info->titles[j].cells[i].playback_time.minute,
@@ -99,7 +105,7 @@ void ohuman_print(struct dvd_info *dvd_info) {
 			}
 		}
 
-		// SUBTITLES
+		/* SUBTITLES */
 		if (dvd_info->titles[j].subtitles != NULL) {
 			for (i=0; i<dvd_info->titles[j].subtitle_count; i++)
 			{

@@ -15,21 +15,23 @@ static int XMLDEF_(char *name, const char *format, ...) {
 	return 0;
 }
 
-// static int XMLBOX_(char *name) {
-//	XMLINDENT;
-//	printf("<%s>\n", name);
-//	_xlvl++; 
-//	_xlvl_type[_xlvl] = malloc(20 * sizeof(char));
-//	sprintf(_xlvl_type[_xlvl], "</%s>", name);
-//	return 0;
-//}
+/*
+static int XMLBOX_(char *name) {
+	XMLINDENT;
+	printf("<%s>\n", name);
+	_xlvl++; 
+	_xlvl_type[_xlvl] = malloc(20 * sizeof(char));
+	sprintf(_xlvl_type[_xlvl], "</%s>", name);
+	return 0;
+}
 
-// static void XMLRETURN_(void)  {
-//	_xlvl--; 
-//	XMLINDENT;
-//	printf("%s\n", _xlvl_type[_xlvl+1] );
-//	free(_xlvl_type[_xlvl+1]);
-//}
+static void XMLRETURN_(void)  {
+	_xlvl--; 
+	XMLINDENT;
+	printf("%s\n", _xlvl_type[_xlvl+1] );
+	free(_xlvl_type[_xlvl+1]);
+}
+*/
 
 static void XMLBOX_(char *name) {
 	XMLINDENT;
@@ -67,7 +69,7 @@ void oxml_print(struct dvd_info *dvd_info) {
 	{
 	if ( opt_t == j+1 || opt_t == 0 ) {
 
-	// GENERAL
+	/* GENERAL */
 	if (dvd_info->titles[j].enabled) {
 
 		XMLBOX("track");
@@ -86,7 +88,7 @@ void oxml_print(struct dvd_info *dvd_info) {
 			XMLDEF("df", "%s", dvd_info->titles[j].parameter.df);
 		}
 		
-		// PALETTE
+		/* PALETTE */
 		if (dvd_info->titles[j].palette != NULL ) {
 			XMLBOX("palette");
 			for (i=0; i < 16; i++) {
@@ -95,12 +97,12 @@ void oxml_print(struct dvd_info *dvd_info) {
 			XMLRETURN;
 		}
 
-		// ANGLES
-		if (dvd_info->titles[j].angle_count) { // poor check, but there's no other info anyway.
+		/* ANGLES */
+		if (dvd_info->titles[j].angle_count) { /* poor check, but there's no other info anyway. */
 			XMLDEF("angles", "%d", dvd_info->titles[j].angle_count);
 		}
 
-		// AUDIO
+		/* AUDIO */
 		if (dvd_info->titles[j].audiostreams != NULL ) {
 			for (i=0; i<dvd_info->titles[j].audiostream_count; i++)
 			{
@@ -119,7 +121,7 @@ void oxml_print(struct dvd_info *dvd_info) {
 			}
 		}
 
-		// CHAPTERS
+		/* CHAPTERS */
 		if (dvd_info->titles[j].chapters != NULL) {
 			for (i=0; i<dvd_info->titles[j].chapter_count; i++)
 			{
@@ -131,7 +133,7 @@ void oxml_print(struct dvd_info *dvd_info) {
 			}
 		}
 
-		// CELLS
+		/* CELLS */
 		if (dvd_info->titles[j].cells != NULL) {
 			for (i=0; i<dvd_info->titles[j].cell_count; i++)
 			{
@@ -142,7 +144,7 @@ void oxml_print(struct dvd_info *dvd_info) {
 			}
 		}
 
-		// SUBTITLES
+		/* SUBTITLES */
 		if (dvd_info->titles[j].subtitles != NULL) {
 			for (i=0; i<dvd_info->titles[j].subtitle_count; i++)
 			{
