@@ -371,7 +371,7 @@ int main(int argc, char *argv[])
 		if (opt_P) {
 			const int palsize = 16;
 			dvd_info.titles[j].palette = malloc(palsize * sizeof(int));
-        	        for (i=1; i < palsize; i++) { dvd_info.titles[j].palette[i] = pgc->palette[i]; }
+        	        for (i=0; i < palsize; i++) { dvd_info.titles[j].palette[i] = pgc->palette[i]; }
 		} else {
 			dvd_info.titles[j].palette = NULL;
 		}
