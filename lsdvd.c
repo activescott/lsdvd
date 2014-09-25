@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <stdint.h>
+#include <getopt.h>
 #include "lsdvd.h"
 #include "ocode.h"
 
