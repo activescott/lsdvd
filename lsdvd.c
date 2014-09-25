@@ -14,13 +14,13 @@
  *			  output info structures in form of a Perl module, by Henk Vergonet.
  */
 #include <stdint.h>
-#include <dvdread/ifo_read.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <getopt.h>
+#include <dvdread/ifo_read.h>
 #include "lsdvd.h"
 #include "ocode.h"
 
