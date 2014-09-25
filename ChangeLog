@@ -4,6 +4,7 @@
    the palette size is the same.
  * Fix array printing.
  * Correct subsecond calculations.
+ * Add sector information to the output format.
  * Clean up code to be closer to ANSI C and compile without warnings
    with more GCC compiler warnings.
 
