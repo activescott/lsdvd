@@ -102,7 +102,7 @@ static int dvdtime2msec(dvd_time_t *dt)
 
 /*
  * This is used to add up sets of times in the struct. it's not elegant at all
- * but a quick way to easily add up 4 times at once. tracking the times in usec's 
+ * but a quick way to easily add up 4 times at once. tracking the times in usec's
  * constantly is easier, but without using math.h, it sucks to actually DO anything with it
  * also it ***has*** to be better to return the playback_time, not just mess with it like this
  */
@@ -222,7 +222,7 @@ static char output_option(char *arg)
 		return '\0';
 	}
 }
-										
+
 
 int main(int argc, char *argv[])
 {
@@ -273,13 +273,13 @@ int main(int argc, char *argv[])
 	}
 
 	if (argv[optind]) { dvd_device = argv[optind];	}
-	
+
 	ret = stat(dvd_device, &dvd_stat);
 	if ( ret < 0 ) {
 		fprintf(stderr, "Can't find device %s\n", dvd_device);
 		return 1;
 	}
-	
+
 	dvd = DVDOpen(dvd_device);
 	if( !dvd ) {
 		fprintf( stderr, "Can't open disc %s!\n", dvd_device);
@@ -313,12 +313,12 @@ int main(int argc, char *argv[])
 	vmgi_mat = ifo_zero->vmgi_mat;
 
 	struct dvd_info dvd_info;
-		
+
 	dvd_info.discinfo.device = dvd_device;
 	dvd_info.discinfo.disc_title = has_title ? "unknown" : title;
 	dvd_info.discinfo.vmg_id =  vmgi_mat->vmg_identifier;
 	dvd_info.discinfo.provider_id = vmgi_mat->provider_identifier;
-	
+
 	dvd_info.title_count = titles;
 	dvd_info.titles = calloc(titles, sizeof(*dvd_info.titles));
 
@@ -343,7 +343,7 @@ int main(int argc, char *argv[])
 		dvd_info.titles[j].general.length = dvdtime2msec(&pgc->playback_time)/1000.0;
 		converttime(&dvd_info.titles[j].general.playback_time, &pgc->playback_time);
 		dvd_info.titles[j].general.vts_id = vtsi_mat->vts_identifier;
-				
+
 		if (dvdtime2msec(&pgc->playback_time) > max_length) {
 			max_length = dvdtime2msec(&pgc->playback_time);
 			max_track = j+1;
@@ -352,7 +352,7 @@ int main(int argc, char *argv[])
 		dvd_info.titles[j].chapter_count_reported = ifo_zero->tt_srpt->title[j].nr_of_ptts;
 		dvd_info.titles[j].cell_count = pgc->nr_of_cells;
 		dvd_info.titles[j].audiostream_count = vtsi_mat->nr_of_vts_audio_streams;
-		dvd_info.titles[j].subtitle_count = vtsi_mat->nr_of_vts_subp_streams;  
+		dvd_info.titles[j].subtitle_count = vtsi_mat->nr_of_vts_subp_streams;
 
 		if(opt_v) {
 			dvd_info.titles[j].parameter.vts = ifo_zero->tt_srpt->title[j].title_set_nr;
@@ -418,9 +418,9 @@ int main(int argc, char *argv[])
 
 						int ms;
 			for (i=0; i<pgc->nr_of_programs; i++)
-			{	   
+			{
 				ms=0;
-				int next = pgc->program_map[i+1];   
+				int next = pgc->program_map[i+1];
 				if (i == pgc->nr_of_programs - 1) next = pgc->nr_of_cells + 1;
 
 				while (cell < next - 1)
@@ -449,7 +449,7 @@ int main(int argc, char *argv[])
 				/* added to get the start/end sectors */
 				dvd_info.titles[j].cells[i].first_sector = pgc->cell_playback[i].first_sector;
 				dvd_info.titles[j].cells[i].last_sector = pgc->cell_playback[i].last_sector;
-				  
+
 			}
 		} else {
 			dvd_info.titles[j].cells = NULL;
@@ -465,11 +465,11 @@ int main(int argc, char *argv[])
 				subp_attr = &vtsi_mat->vts_subp_attr[i];
 				sprintf(lang_code, "%c%c", subp_attr->lang_code>>8, subp_attr->lang_code & 0xff);
 				if (!lang_code[0]) { lang_code[0] = 'x'; lang_code[1] = 'x'; }
-				
+
 				dvd_info.titles[j].subtitles[i].langcode = strdup(lang_code);
 				dvd_info.titles[j].subtitles[i].language = lang_name(lang_code);
 				dvd_info.titles[j].subtitles[i].content = subp_type[subp_attr->lang_extension];
-				dvd_info.titles[j].subtitles[i].streamid = 0x20 + i;				
+				dvd_info.titles[j].subtitles[i].streamid = 0x20 + i;
 			}
 		} else {
 			dvd_info.titles[j].subtitles = NULL;
@@ -478,30 +478,30 @@ int main(int argc, char *argv[])
  	} /* if vtsi_mat */
 	} /* if not -t */
 	} /* for each title */
-	
+
 	if (! opt_t) { dvd_info.longest_track = max_track; }
 
 	if (opt_p) {
 		ocode_print(&perl_syntax, &dvd_info);
 	} else {
 		switch(opt_O) {
-			case 'p':	
-				ocode_print(&perl_syntax, &dvd_info);		
+			case 'p':
+				ocode_print(&perl_syntax, &dvd_info);
 				break;
                         case 'y':
-			       ocode_print(&python_syntax, &dvd_info);           
+			       ocode_print(&python_syntax, &dvd_info);
 				break;
 			case 'x':
-				oxml_print(&dvd_info);		
+				oxml_print(&dvd_info);
 				break;
 			case 'r':
-				ocode_print(&ruby_syntax, &dvd_info);		
+				ocode_print(&ruby_syntax, &dvd_info);
 				break;
                         case 'd':
-				ocode_print(&debug_syntax, &dvd_info);           
+				ocode_print(&debug_syntax, &dvd_info);
 				break;
 			default :
-				ohuman_print(&dvd_info);	
+				ohuman_print(&dvd_info);
 				break;
 		}
 	}

@@ -298,7 +298,7 @@ uninstall-binPROGRAMS:
 
 clean-binPROGRAMS:
 	-test -z "$(bin_PROGRAMS)" || rm -f $(bin_PROGRAMS)
-lsdvd$(EXEEXT): $(lsdvd_OBJECTS) $(lsdvd_DEPENDENCIES) $(EXTRA_lsdvd_DEPENDENCIES) 
+lsdvd$(EXEEXT): $(lsdvd_OBJECTS) $(lsdvd_DEPENDENCIES) $(EXTRA_lsdvd_DEPENDENCIES)
 	@rm -f lsdvd$(EXEEXT)
 	$(lsdvd_LINK) $(lsdvd_OBJECTS) $(lsdvd_LDADD) $(LIBS)
 
