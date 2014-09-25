@@ -114,12 +114,10 @@ static void ARRAY_(char *name) {
         INDENT;
         if (_lvl) {
 		printf(syntax->array_inner, name);
-		printf(_lvl_return[_lvl]);
-		/*sprintf(_lvl_return[_lvl], syntax->return_array_inner, name);*/
         } else {
                 printf(syntax->array_outer, name);
-                _lvl_return[_lvl] = syntax->return_array_outer;
         }
+        _lvl_return[_lvl] = _lvl ? syntax->return_array_inner : syntax->return_array_outer;
         ++_lvl;
 }
 
