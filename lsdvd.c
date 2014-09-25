@@ -350,6 +350,7 @@ int main(int argc, char *argv[])
 		}
 
 		dvd_info.titles[j].chapter_count_reported = ifo_zero->tt_srpt->title[j].nr_of_ptts;
+		dvd_info.titles[j].chapter_count = pgc->nr_of_programs;
 		dvd_info.titles[j].cell_count = pgc->nr_of_cells;
 		dvd_info.titles[j].audiostream_count = vtsi_mat->nr_of_vts_audio_streams;
 		dvd_info.titles[j].subtitle_count = vtsi_mat->nr_of_vts_subp_streams;

@@ -22,7 +22,7 @@ void ohuman_print(struct dvd_info *dvd_info) {
 				(float)((int)(dvd_info->titles[j].general.length * 1000) % 6000) / 1000); //,
 				dvd_info->titles[j].general.length);
 #endif
-		printf("Chapters: %02d, Cells: %02d, ", dvd_info->titles[j].chapter_count_reported, dvd_info->titles[j].cell_count);
+		printf("Chapters: %02d, Cells: %02d, ", dvd_info->titles[j].chapter_count, dvd_info->titles[j].cell_count);
 		printf("Audio streams: %02d, Subpictures: %02d", dvd_info->titles[j].audiostream_count, dvd_info->titles[j].subtitle_count);
 		printf("\n");
 
