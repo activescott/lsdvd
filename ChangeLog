@@ -2,6 +2,10 @@
 
  * Make sure the array size and the array limit used when initialising
    the palette size is the same.
+ * Fix array printing.
+ * Correct subsecond calculations.
+ * Clean up code to be closer to ANSI C and compile without warnings
+   with more GCC compiler warnings.
 
 12/12/05 - 0.16
 
