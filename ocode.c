@@ -240,6 +240,9 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
                                 HASH(0);
                                 DEF("ix", "%d", i+1);
                                 DEF("length", "%.3f", dvd_info->titles[j].cells[i].length);
+				/* added to get the size information */
+                                DEF("first_sector", "%d", dvd_info->titles[j].cells[i].first_sector);
+                                DEF("last_sector", "%d", dvd_info->titles[j].cells[i].last_sector);
                                 RETURN;
                         }
                         RETURN;

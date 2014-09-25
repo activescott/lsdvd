@@ -446,6 +446,10 @@ int main(int argc, char *argv[])
 			{
 				dvd_info.titles[j].cells[i].length = dvdtime2msec(&pgc->cell_playback[i].playback_time)/1000.0;
                                 converttime(&dvd_info.titles[j].cells[i].playback_time, &pgc->cell_playback[i].playback_time);
+				/* added to get the start/end sectors */
+				dvd_info.titles[j].cells[i].first_sector = pgc->cell_playback[i].first_sector;
+				dvd_info.titles[j].cells[i].last_sector = pgc->cell_playback[i].last_sector;
+				  
 			}
 		} else {
 			dvd_info.titles[j].cells = NULL;

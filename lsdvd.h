@@ -61,6 +61,8 @@ struct dvd_info {
 		struct {
 			float length;
 			playback_time_t playback_time;
+		        int first_sector;
+		        int last_sector;
 		} *cells;
 		int subtitle_count;
 		struct {
