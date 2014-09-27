@@ -1,5 +1,10 @@
 2014-xx-xx 0.17
 
+ * Fix displaying content type for audio tracks, subtitles
+ * Fix pallete display of first entry
+ * Fix include orders
+ * Ignore read errors in titles that would not be displayed anyway
+ * Fix the chapter count
  * Make sure the array size and the array limit used when initialising
    the palette size is the same.
  * Fix array printing.
