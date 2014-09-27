@@ -403,7 +403,7 @@ int main(int argc, char *argv[])
 				dvd_info.titles[j].audiostreams[i].quantization = quantization[audio_attr->quantization];
 				dvd_info.titles[j].audiostreams[i].channels = audio_attr->channels+1;
 				dvd_info.titles[j].audiostreams[i].ap_mode = audio_attr->application_mode;
-				dvd_info.titles[j].audiostreams[i].content = audio_type[audio_attr->lang_extension];
+				dvd_info.titles[j].audiostreams[i].content = audio_type[audio_attr->code_extension];
 				dvd_info.titles[j].audiostreams[i].streamid = audio_id[audio_attr->audio_format] + i;
 			}
 		} else {
@@ -469,7 +469,7 @@ int main(int argc, char *argv[])
 
 				dvd_info.titles[j].subtitles[i].langcode = strdup(lang_code);
 				dvd_info.titles[j].subtitles[i].language = lang_name(lang_code);
-				dvd_info.titles[j].subtitles[i].content = subp_type[subp_attr->lang_extension];
+				dvd_info.titles[j].subtitles[i].content = subp_type[subp_attr->code_extension];
 				dvd_info.titles[j].subtitles[i].streamid = 0x20 + i;
 			}
 		} else {
