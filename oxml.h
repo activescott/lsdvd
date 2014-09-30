@@ -17,6 +17,7 @@
 #define XMLSTART XMLSTART_()
 #define XMLSTOP XMLSTOP_()
 
+extern char *_xlvl_type[256];
 void oxml_print(struct dvd_info*);
 
 #endif /* _OXML_H_ */

@@ -1,9 +1,24 @@
-
 #ifndef _LSDVD_H_
 #define _LSDVD_H_
 
+extern char *video_format[2];
+extern char *aspect_ratio[4];
+extern char *quantization[4];
+extern char *mpeg_version[2];
+extern char *video_height[4];
+extern char *video_width[4];
+extern char *permitted_df[4];
+extern char *audio_format[7];
+extern int audio_id[7];
+extern char *sample_freq[2];
+extern char *audio_type[5];
+extern char *subp_type[16];
+extern double frames_per_s[4];
+extern char *program_name;
+
 extern int opt_a, opt_c, opt_n, opt_p, opt_q;
-extern int opt_s, opt_t, opt_v, opt_x, opt_d;
+extern int opt_s, opt_t, opt_v, opt_x, opt_d, opt_P;
+extern char opt_O;
 
 typedef struct {
 	int hour;
