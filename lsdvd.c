@@ -339,21 +339,30 @@ int main(int argc, char *argv[])
 		vmgi_mat = ifo_zero->vmgi_mat;
 		title_set_nr = ifo_zero->tt_srpt->title[j].title_set_nr;
 		pgc = vts_pgcit->pgci_srp[ifo[title_set_nr]->vts_ptt_srpt->title[vts_ttn - 1].ptt[0].pgcn - 1].pgc;
-
-		dvd_info.titles[j].general.length = dvdtime2msec(&pgc->playback_time)/1000.0;
-		converttime(&dvd_info.titles[j].general.playback_time, &pgc->playback_time);
 		dvd_info.titles[j].general.vts_id = vtsi_mat->vts_identifier;
-
-		if (dvdtime2msec(&pgc->playback_time) > max_length) {
-			max_length = dvdtime2msec(&pgc->playback_time);
-			max_track = j+1;
-		}
-
 		dvd_info.titles[j].chapter_count_reported = ifo_zero->tt_srpt->title[j].nr_of_ptts;
-		dvd_info.titles[j].chapter_count = pgc->nr_of_programs;
-		dvd_info.titles[j].cell_count = pgc->nr_of_cells;
-		dvd_info.titles[j].audiostream_count = vtsi_mat->nr_of_vts_audio_streams;
-		dvd_info.titles[j].subtitle_count = vtsi_mat->nr_of_vts_subp_streams;
+		if(pgc->cell_playback == NULL || pgc->program_map == NULL) {
+			dvd_info.titles[j].general.length = 0;
+			dvd_info.titles[j].general.playback_time.hour = 0;
+			dvd_info.titles[j].general.playback_time.minute = 0;
+			dvd_info.titles[j].general.playback_time.second = 0;
+			dvd_info.titles[j].general.playback_time.usec = 0;
+			dvd_info.titles[j].chapter_count = 0;
+			dvd_info.titles[j].cell_count = 0;
+			dvd_info.titles[j].audiostream_count = 0;
+			dvd_info.titles[j].subtitle_count = 0;
+		} else {
+			dvd_info.titles[j].general.length = dvdtime2msec(&pgc->playback_time)/1000.0;
+			converttime(&dvd_info.titles[j].general.playback_time, &pgc->playback_time);
+			dvd_info.titles[j].chapter_count = pgc->nr_of_programs;
+			dvd_info.titles[j].cell_count = pgc->nr_of_cells;
+			dvd_info.titles[j].audiostream_count = vtsi_mat->nr_of_vts_audio_streams;
+			dvd_info.titles[j].subtitle_count = vtsi_mat->nr_of_vts_subp_streams;
+			if (dvdtime2msec(&pgc->playback_time) > max_length) {
+				max_length = dvdtime2msec(&pgc->playback_time);
+				max_track = j+1;
+			}
+		}
 
 		if(opt_v) {
 			dvd_info.titles[j].parameter.vts = ifo_zero->tt_srpt->title[j].title_set_nr;
@@ -414,11 +423,10 @@ int main(int argc, char *argv[])
 
 		cell = 0;
 		if (opt_c) {
-			dvd_info.titles[j].chapter_count = pgc->nr_of_programs;
 			dvd_info.titles[j].chapters = calloc(dvd_info.titles[j].chapter_count, sizeof(*dvd_info.titles[j].chapters));
 
 						int ms;
-			for (i=0; i<pgc->nr_of_programs; i++)
+			for (i=0; i<dvd_info.titles[j].chapter_count; i++)
 			{
 				ms=0;
 				int next = pgc->program_map[i+1];
@@ -443,7 +451,7 @@ int main(int argc, char *argv[])
 		dvd_info.titles[j].cells = calloc(dvd_info.titles[j].cell_count, sizeof(*dvd_info.titles[j].cells));
 
 		if (opt_d) {
-			for (i=0; i<pgc->nr_of_cells; i++)
+			for (i=0; i<dvd_info.titles[j].cell_count; i++)
 			{
 				dvd_info.titles[j].cells[i].length = dvdtime2msec(&pgc->cell_playback[i].playback_time)/1000.0;
                                 converttime(&dvd_info.titles[j].cells[i].playback_time, &pgc->cell_playback[i].playback_time);
