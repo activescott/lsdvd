@@ -152,7 +152,7 @@ static int get_title_name(const char* dvd_device, char* title)
 
 	title[32] = '\0';
 	while(i-- > 2)
-	if(title[i] == ' ') title[i] = '\0';
+		if(title[i] == ' ') title[i] = '\0';
 	return 0;
 }
 
@@ -272,7 +272,7 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	if (argv[optind]) { dvd_device = argv[optind];	}
+	if (argv[optind]) { dvd_device = argv[optind]; }
 
 	ret = stat(dvd_device, &dvd_stat);
 	if ( ret < 0 ) {
@@ -322,170 +322,169 @@ int main(int argc, char *argv[])
 	dvd_info.title_count = titles;
 	dvd_info.titles = calloc(titles, sizeof(*dvd_info.titles));
 
-	for (j=0; j < titles; j++)
-	{
+	for (j=0; j < titles; j++) {
 
-	if ( opt_t == j+1 || opt_t == 0 ) {
+		if ( opt_t == j+1 || opt_t == 0 ) {
 
-	/* GENERAL */
-	if (ifo[ifo_zero->tt_srpt->title[j].title_set_nr]->vtsi_mat) {
+			/* GENERAL */
+			if (ifo[ifo_zero->tt_srpt->title[j].title_set_nr]->vtsi_mat) {
 
-		dvd_info.titles[j].enabled = 1;
+				dvd_info.titles[j].enabled = 1;
 
-		vtsi_mat   = ifo[ifo_zero->tt_srpt->title[j].title_set_nr]->vtsi_mat;
-		vts_pgcit  = ifo[ifo_zero->tt_srpt->title[j].title_set_nr]->vts_pgcit;
-		video_attr = &vtsi_mat->vts_video_attr;
-		vts_ttn = ifo_zero->tt_srpt->title[j].vts_ttn;
-		vmgi_mat = ifo_zero->vmgi_mat;
-		title_set_nr = ifo_zero->tt_srpt->title[j].title_set_nr;
-		pgc = vts_pgcit->pgci_srp[ifo[title_set_nr]->vts_ptt_srpt->title[vts_ttn - 1].ptt[0].pgcn - 1].pgc;
-		dvd_info.titles[j].general.vts_id = vtsi_mat->vts_identifier;
-		dvd_info.titles[j].chapter_count_reported = ifo_zero->tt_srpt->title[j].nr_of_ptts;
-		if(pgc->cell_playback == NULL || pgc->program_map == NULL) {
-			dvd_info.titles[j].general.length = 0;
-			dvd_info.titles[j].general.playback_time.hour = 0;
-			dvd_info.titles[j].general.playback_time.minute = 0;
-			dvd_info.titles[j].general.playback_time.second = 0;
-			dvd_info.titles[j].general.playback_time.usec = 0;
-			dvd_info.titles[j].chapter_count = 0;
-			dvd_info.titles[j].cell_count = 0;
-			dvd_info.titles[j].audiostream_count = 0;
-			dvd_info.titles[j].subtitle_count = 0;
-		} else {
-			dvd_info.titles[j].general.length = dvdtime2msec(&pgc->playback_time)/1000.0;
-			converttime(&dvd_info.titles[j].general.playback_time, &pgc->playback_time);
-			dvd_info.titles[j].chapter_count = pgc->nr_of_programs;
-			dvd_info.titles[j].cell_count = pgc->nr_of_cells;
-			dvd_info.titles[j].audiostream_count = vtsi_mat->nr_of_vts_audio_streams;
-			dvd_info.titles[j].subtitle_count = vtsi_mat->nr_of_vts_subp_streams;
-			if (dvdtime2msec(&pgc->playback_time) > max_length) {
-				max_length = dvdtime2msec(&pgc->playback_time);
-				max_track = j+1;
-			}
-		}
-
-		if(opt_v) {
-			dvd_info.titles[j].parameter.vts = ifo_zero->tt_srpt->title[j].title_set_nr;
-			dvd_info.titles[j].parameter.ttn = ifo_zero->tt_srpt->title[j].vts_ttn;
-			dvd_info.titles[j].parameter.fps = frames_per_s[(pgc->playback_time.frame_u & 0xc0) >> 6];
-			dvd_info.titles[j].parameter.format = video_format[video_attr->video_format];
-			dvd_info.titles[j].parameter.aspect = aspect_ratio[video_attr->display_aspect_ratio];
-			dvd_info.titles[j].parameter.width = video_width[video_attr->picture_size];
-			dvd_info.titles[j].parameter.height = video_height[video_attr->video_format];
-			dvd_info.titles[j].parameter.df = permitted_df[video_attr->permitted_df];
-
-		}
-
-		/* PALETTE */
-		if (opt_P) {
-			const int palsize = 16;
-			dvd_info.titles[j].palette = malloc(palsize * sizeof(int));
-        	        for (i=0; i < palsize; i++) { dvd_info.titles[j].palette[i] = pgc->palette[i]; }
-		} else {
-			dvd_info.titles[j].palette = NULL;
-		}
-
-		/* ANGLES */
-
-		if (opt_n) {
-			dvd_info.titles[j].angle_count = ifo_zero->tt_srpt->title[j].nr_of_angles;
-		} else {
-			dvd_info.titles[j].angle_count = 0;
-		}
-
-		/* AUDIO */
-
-		if (opt_a) {
-
-			dvd_info.titles[j].audiostreams = calloc(dvd_info.titles[j].audiostream_count, sizeof(*dvd_info.titles[j].audiostreams));
-
-			for (i=0; i<dvd_info.titles[j].audiostream_count; i++)
-			{
-				audio_attr = &vtsi_mat->vts_audio_attr[i];
-				sprintf(lang_code, "%c%c", audio_attr->lang_code>>8, audio_attr->lang_code & 0xff);
-				if (!lang_code[0]) { lang_code[0] = 'x'; lang_code[1] = 'x'; }
-
-				dvd_info.titles[j].audiostreams[i].langcode = strdup(lang_code);
-				dvd_info.titles[j].audiostreams[i].language = lang_name(lang_code);
-				dvd_info.titles[j].audiostreams[i].format = audio_format[audio_attr->audio_format];
-				dvd_info.titles[j].audiostreams[i].frequency = sample_freq[audio_attr->sample_frequency];
-				dvd_info.titles[j].audiostreams[i].quantization = quantization[audio_attr->quantization];
-				dvd_info.titles[j].audiostreams[i].channels = audio_attr->channels+1;
-				dvd_info.titles[j].audiostreams[i].ap_mode = audio_attr->application_mode;
-				dvd_info.titles[j].audiostreams[i].content = audio_type[audio_attr->code_extension];
-				dvd_info.titles[j].audiostreams[i].streamid = audio_id[audio_attr->audio_format] + i;
-			}
-		} else {
-			dvd_info.titles[j].audiostreams = NULL;
-		}
-
-		/* CHAPTERS */
-
-		cell = 0;
-		if (opt_c) {
-			dvd_info.titles[j].chapters = calloc(dvd_info.titles[j].chapter_count, sizeof(*dvd_info.titles[j].chapters));
-
-						int ms;
-			for (i=0; i<dvd_info.titles[j].chapter_count; i++)
-			{
-				ms=0;
-				int next = pgc->program_map[i+1];
-				if (i == pgc->nr_of_programs - 1) next = pgc->nr_of_cells + 1;
-
-				while (cell < next - 1)
-				{
-					ms = ms + dvdtime2msec(&pgc->cell_playback[cell].playback_time);
-		               		converttime(&dvd_info.titles[j].chapters[i].playback_time, &pgc->cell_playback[cell].playback_time);
-					cell++;
+				vtsi_mat   = ifo[ifo_zero->tt_srpt->title[j].title_set_nr]->vtsi_mat;
+				vts_pgcit  = ifo[ifo_zero->tt_srpt->title[j].title_set_nr]->vts_pgcit;
+				video_attr = &vtsi_mat->vts_video_attr;
+				vts_ttn = ifo_zero->tt_srpt->title[j].vts_ttn;
+				vmgi_mat = ifo_zero->vmgi_mat;
+				title_set_nr = ifo_zero->tt_srpt->title[j].title_set_nr;
+				pgc = vts_pgcit->pgci_srp[ifo[title_set_nr]->vts_ptt_srpt->title[vts_ttn - 1].ptt[0].pgcn - 1].pgc;
+				dvd_info.titles[j].general.vts_id = vtsi_mat->vts_identifier;
+				dvd_info.titles[j].chapter_count_reported = ifo_zero->tt_srpt->title[j].nr_of_ptts;
+				if(pgc->cell_playback == NULL || pgc->program_map == NULL) {
+					dvd_info.titles[j].general.length = 0;
+					dvd_info.titles[j].general.playback_time.hour = 0;
+					dvd_info.titles[j].general.playback_time.minute = 0;
+					dvd_info.titles[j].general.playback_time.second = 0;
+					dvd_info.titles[j].general.playback_time.usec = 0;
+					dvd_info.titles[j].chapter_count = 0;
+					dvd_info.titles[j].cell_count = 0;
+					dvd_info.titles[j].audiostream_count = 0;
+					dvd_info.titles[j].subtitle_count = 0;
+				} else {
+					dvd_info.titles[j].general.length = dvdtime2msec(&pgc->playback_time)/1000.0;
+					converttime(&dvd_info.titles[j].general.playback_time, &pgc->playback_time);
+					dvd_info.titles[j].chapter_count = pgc->nr_of_programs;
+					dvd_info.titles[j].cell_count = pgc->nr_of_cells;
+					dvd_info.titles[j].audiostream_count = vtsi_mat->nr_of_vts_audio_streams;
+					dvd_info.titles[j].subtitle_count = vtsi_mat->nr_of_vts_subp_streams;
+					if (dvdtime2msec(&pgc->playback_time) > max_length) {
+						max_length = dvdtime2msec(&pgc->playback_time);
+						max_track = j+1;
+					}
 				}
-				dvd_info.titles[j].chapters[i].startcell = pgc->program_map[i];
-				dvd_info.titles[j].chapters[i].length = ms * 0.001;
+
+				if(opt_v) {
+					dvd_info.titles[j].parameter.vts = ifo_zero->tt_srpt->title[j].title_set_nr;
+					dvd_info.titles[j].parameter.ttn = ifo_zero->tt_srpt->title[j].vts_ttn;
+					dvd_info.titles[j].parameter.fps = frames_per_s[(pgc->playback_time.frame_u & 0xc0) >> 6];
+					dvd_info.titles[j].parameter.format = video_format[video_attr->video_format];
+					dvd_info.titles[j].parameter.aspect = aspect_ratio[video_attr->display_aspect_ratio];
+					dvd_info.titles[j].parameter.width = video_width[video_attr->picture_size];
+					dvd_info.titles[j].parameter.height = video_height[video_attr->video_format];
+					dvd_info.titles[j].parameter.df = permitted_df[video_attr->permitted_df];
+
+				}
+
+				/* PALETTE */
+				if (opt_P) {
+					const int palsize = 16;
+					dvd_info.titles[j].palette = malloc(palsize * sizeof(int));
+					for (i=0; i < palsize; i++) { dvd_info.titles[j].palette[i] = pgc->palette[i]; }
+				} else {
+					dvd_info.titles[j].palette = NULL;
+				}
+
+				/* ANGLES */
+
+				if (opt_n) {
+					dvd_info.titles[j].angle_count = ifo_zero->tt_srpt->title[j].nr_of_angles;
+				} else {
+					dvd_info.titles[j].angle_count = 0;
+				}
+
+				/* AUDIO */
+
+				if (opt_a) {
+
+					dvd_info.titles[j].audiostreams = calloc(dvd_info.titles[j].audiostream_count, sizeof(*dvd_info.titles[j].audiostreams));
+
+					for (i=0; i<dvd_info.titles[j].audiostream_count; i++)
+					{
+						audio_attr = &vtsi_mat->vts_audio_attr[i];
+						sprintf(lang_code, "%c%c", audio_attr->lang_code>>8, audio_attr->lang_code & 0xff);
+						if (!lang_code[0]) { lang_code[0] = 'x'; lang_code[1] = 'x'; }
+
+						dvd_info.titles[j].audiostreams[i].langcode = strdup(lang_code);
+						dvd_info.titles[j].audiostreams[i].language = lang_name(lang_code);
+						dvd_info.titles[j].audiostreams[i].format = audio_format[audio_attr->audio_format];
+						dvd_info.titles[j].audiostreams[i].frequency = sample_freq[audio_attr->sample_frequency];
+						dvd_info.titles[j].audiostreams[i].quantization = quantization[audio_attr->quantization];
+						dvd_info.titles[j].audiostreams[i].channels = audio_attr->channels+1;
+						dvd_info.titles[j].audiostreams[i].ap_mode = audio_attr->application_mode;
+						dvd_info.titles[j].audiostreams[i].content = audio_type[audio_attr->code_extension];
+						dvd_info.titles[j].audiostreams[i].streamid = audio_id[audio_attr->audio_format] + i;
+					}
+				} else {
+					dvd_info.titles[j].audiostreams = NULL;
+				}
+
+				/* CHAPTERS */
+
+				cell = 0;
+				if (opt_c) {
+					dvd_info.titles[j].chapters = calloc(dvd_info.titles[j].chapter_count, sizeof(*dvd_info.titles[j].chapters));
+
+					int ms;
+					for (i=0; i<dvd_info.titles[j].chapter_count; i++)
+					{
+						ms=0;
+						int next = pgc->program_map[i+1];
+						if (i == pgc->nr_of_programs - 1) next = pgc->nr_of_cells + 1;
+
+						while (cell < next - 1)
+						{
+							ms = ms + dvdtime2msec(&pgc->cell_playback[cell].playback_time);
+							converttime(&dvd_info.titles[j].chapters[i].playback_time, &pgc->cell_playback[cell].playback_time);
+							cell++;
+						}
+						dvd_info.titles[j].chapters[i].startcell = pgc->program_map[i];
+						dvd_info.titles[j].chapters[i].length = ms * 0.001;
 
 
-			}
-		}
+					}
+				}
 
-		/* CELLS */
+				/* CELLS */
 
 
-		dvd_info.titles[j].cells = calloc(dvd_info.titles[j].cell_count, sizeof(*dvd_info.titles[j].cells));
+				dvd_info.titles[j].cells = calloc(dvd_info.titles[j].cell_count, sizeof(*dvd_info.titles[j].cells));
 
-		if (opt_d) {
-			for (i=0; i<dvd_info.titles[j].cell_count; i++)
-			{
-				dvd_info.titles[j].cells[i].length = dvdtime2msec(&pgc->cell_playback[i].playback_time)/1000.0;
-                                converttime(&dvd_info.titles[j].cells[i].playback_time, &pgc->cell_playback[i].playback_time);
-				/* added to get the start/end sectors */
-				dvd_info.titles[j].cells[i].first_sector = pgc->cell_playback[i].first_sector;
-				dvd_info.titles[j].cells[i].last_sector = pgc->cell_playback[i].last_sector;
+				if (opt_d) {
+					for (i=0; i<dvd_info.titles[j].cell_count; i++)
+					{
+						dvd_info.titles[j].cells[i].length = dvdtime2msec(&pgc->cell_playback[i].playback_time)/1000.0;
+						converttime(&dvd_info.titles[j].cells[i].playback_time, &pgc->cell_playback[i].playback_time);
+						/* added to get the start/end sectors */
+						dvd_info.titles[j].cells[i].first_sector = pgc->cell_playback[i].first_sector;
+						dvd_info.titles[j].cells[i].last_sector = pgc->cell_playback[i].last_sector;
 
-			}
-		} else {
-			dvd_info.titles[j].cells = NULL;
-		}
+					}
+				} else {
+					dvd_info.titles[j].cells = NULL;
+				}
 
-		/* SUBTITLES */
+				/* SUBTITLES */
 
-		dvd_info.titles[j].subtitles = calloc(dvd_info.titles[j].subtitle_count, sizeof(*dvd_info.titles[j].subtitles));
+				dvd_info.titles[j].subtitles = calloc(dvd_info.titles[j].subtitle_count, sizeof(*dvd_info.titles[j].subtitles));
 
-		if (opt_s) {
-			for (i=0; i<vtsi_mat->nr_of_vts_subp_streams; i++)
-			{
-				subp_attr = &vtsi_mat->vts_subp_attr[i];
-				sprintf(lang_code, "%c%c", subp_attr->lang_code>>8, subp_attr->lang_code & 0xff);
-				if (!lang_code[0]) { lang_code[0] = 'x'; lang_code[1] = 'x'; }
+				if (opt_s) {
+					for (i=0; i<vtsi_mat->nr_of_vts_subp_streams; i++)
+					{
+						subp_attr = &vtsi_mat->vts_subp_attr[i];
+						sprintf(lang_code, "%c%c", subp_attr->lang_code>>8, subp_attr->lang_code & 0xff);
+						if (!lang_code[0]) { lang_code[0] = 'x'; lang_code[1] = 'x'; }
 
-				dvd_info.titles[j].subtitles[i].langcode = strdup(lang_code);
-				dvd_info.titles[j].subtitles[i].language = lang_name(lang_code);
-				dvd_info.titles[j].subtitles[i].content = subp_type[subp_attr->code_extension];
-				dvd_info.titles[j].subtitles[i].streamid = 0x20 + i;
-			}
-		} else {
-			dvd_info.titles[j].subtitles = NULL;
-		}
+						dvd_info.titles[j].subtitles[i].langcode = strdup(lang_code);
+						dvd_info.titles[j].subtitles[i].language = lang_name(lang_code);
+						dvd_info.titles[j].subtitles[i].content = subp_type[subp_attr->code_extension];
+						dvd_info.titles[j].subtitles[i].streamid = 0x20 + i;
+					}
+				} else {
+					dvd_info.titles[j].subtitles = NULL;
+				}
 
- 	} /* if vtsi_mat */
-	} /* if not -t */
+			} /* if vtsi_mat */
+		} /* if not -t */
 	} /* for each title */
 
 	if (! opt_t) { dvd_info.longest_track = max_track; }
