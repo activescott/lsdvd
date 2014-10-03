@@ -350,6 +350,7 @@ int main(int argc, char *argv[])
 					dvd_info.titles[j].cell_count = 0;
 					dvd_info.titles[j].audiostream_count_reported = 0;
 					dvd_info.titles[j].audiostream_count = 0;
+					dvd_info.titles[j].subtitle_count_reported = 0;
 					dvd_info.titles[j].subtitle_count = 0;
 				} else {
 					dvd_info.titles[j].general.length = dvdtime2msec(&pgc->playback_time)/1000.0;
@@ -363,7 +364,12 @@ int main(int argc, char *argv[])
 							dvd_info.titles[j].audiostream_count++;
 						}
 					}
-					dvd_info.titles[j].subtitle_count = vtsi_mat->nr_of_vts_subp_streams;
+					dvd_info.titles[j].subtitle_count_reported = vtsi_mat->nr_of_vts_subp_streams;
+					dvd_info.titles[j].subtitle_count = 0;
+					for(k = 0; k < dvd_info.titles[j].subtitle_count_reported; k++) {
+						if (pgc->subp_control[k] & 0x80000000)
+							dvd_info.titles[j].subtitle_count++;
+					}
 					if (dvdtime2msec(&pgc->playback_time) > max_length) {
 						max_length = dvdtime2msec(&pgc->playback_time);
 						max_track = j+1;
@@ -475,7 +481,7 @@ int main(int argc, char *argv[])
 				dvd_info.titles[j].subtitles = calloc(dvd_info.titles[j].subtitle_count, sizeof(*dvd_info.titles[j].subtitles));
 
 				if (opt_s) {
-					for (i=0; i<vtsi_mat->nr_of_vts_subp_streams; i++)
+					for (i=0; i<dvd_info.titles[j].subtitle_count; i++)
 					{
 						subp_attr = &vtsi_mat->vts_subp_attr[i];
 						sprintf(lang_code, "%c%c", subp_attr->lang_code>>8, subp_attr->lang_code & 0xff);

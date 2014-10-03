@@ -80,7 +80,8 @@ struct dvd_info {
 		        int first_sector;
 		        int last_sector;
 		} *cells;
-		int subtitle_count;
+		int subtitle_count_reported; /* This includes all subtitle streams, active or not */
+		int subtitle_count; /* The real value of active subtitle streams */
 		struct {
 			char *langcode;
 			char *language;
