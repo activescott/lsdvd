@@ -53,7 +53,8 @@ struct dvd_info {
 			char *df;
 		} parameter;
 		int angle_count; /* no real angle detail is available... but hey. */
-		int audiostream_count;
+		int audiostream_count_reported; /* This includes all audio streams, active or not */
+		int audiostream_count; /* The real value of active audio streams */
 		struct {
 			char *langcode;
 			char *language;
