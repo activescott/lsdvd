@@ -360,7 +360,7 @@ int main(int argc, char *argv[])
 					dvd_info.titles[j].audiostream_count_reported = vtsi_mat->nr_of_vts_audio_streams;
 					dvd_info.titles[j].audiostream_count = 0;
 					for(k = 0; k < dvd_info.titles[j].audiostream_count_reported; k++) {
-						if(pgc->audio_control[k] & 0x8000) {
+						if((pgc->audio_control[k] & 0x8000) != 0) {
 							dvd_info.titles[j].audiostream_count++;
 						}
 					}
@@ -411,21 +411,25 @@ int main(int argc, char *argv[])
 
 					dvd_info.titles[j].audiostreams = calloc(dvd_info.titles[j].audiostream_count, sizeof(*dvd_info.titles[j].audiostreams));
 
-					for (i=0; i<dvd_info.titles[j].audiostream_count; i++)
+					for (i=0, k=0; i<dvd_info.titles[j].audiostream_count_reported; i++)
 					{
+						if((pgc->audio_control[i] & 0x8000) == 0) {
+							continue;
+						}
 						audio_attr = &vtsi_mat->vts_audio_attr[i];
 						sprintf(lang_code, "%c%c", audio_attr->lang_code>>8, audio_attr->lang_code & 0xff);
 						if (!lang_code[0]) { lang_code[0] = 'x'; lang_code[1] = 'x'; }
 
-						dvd_info.titles[j].audiostreams[i].langcode = strdup(lang_code);
-						dvd_info.titles[j].audiostreams[i].language = lang_name(lang_code);
-						dvd_info.titles[j].audiostreams[i].format = audio_format[audio_attr->audio_format];
-						dvd_info.titles[j].audiostreams[i].frequency = sample_freq[audio_attr->sample_frequency];
-						dvd_info.titles[j].audiostreams[i].quantization = quantization[audio_attr->quantization];
-						dvd_info.titles[j].audiostreams[i].channels = audio_attr->channels+1;
-						dvd_info.titles[j].audiostreams[i].ap_mode = audio_attr->application_mode;
-						dvd_info.titles[j].audiostreams[i].content = audio_type[audio_attr->code_extension];
-						dvd_info.titles[j].audiostreams[i].streamid = audio_id[audio_attr->audio_format] + i;
+						dvd_info.titles[j].audiostreams[k].langcode = strdup(lang_code);
+						dvd_info.titles[j].audiostreams[k].language = lang_name(lang_code);
+						dvd_info.titles[j].audiostreams[k].format = audio_format[audio_attr->audio_format];
+						dvd_info.titles[j].audiostreams[k].frequency = sample_freq[audio_attr->sample_frequency];
+						dvd_info.titles[j].audiostreams[k].quantization = quantization[audio_attr->quantization];
+						dvd_info.titles[j].audiostreams[k].channels = audio_attr->channels+1;
+						dvd_info.titles[j].audiostreams[k].ap_mode = audio_attr->application_mode;
+						dvd_info.titles[j].audiostreams[k].content = audio_type[audio_attr->code_extension];
+						dvd_info.titles[j].audiostreams[k].streamid = audio_id[audio_attr->audio_format] + i;
+						k++;
 					}
 				} else {
 					dvd_info.titles[j].audiostreams = NULL;
