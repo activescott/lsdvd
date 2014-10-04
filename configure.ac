@@ -1,7 +1,7 @@
 AC_INIT([lsdvd], [0.17])
 AM_INIT_AUTOMAKE([foreign])
 AC_PROG_CC
-AS_IF([test "x$GCC" = "xno"],
+AS_IF([test "x$GCC" = "xyes"],
   [CFLAGS="${CFLAGS} -W -Wall -Wcast-align -Wcast-qual -Wpointer-arith -Wreturn-type -Wmissing-declarations -Wmissing-prototypes -Wstrict-prototypes -Wformat -Werror=format-security"])
 AC_SYS_LARGEFILE
 PKG_CHECK_MODULES([DVDREAD], [dvdread >= 4.1.3])
