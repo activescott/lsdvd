@@ -6,12 +6,17 @@ Run 'lsdvd --help' to see options.
 
 The only required library is libvdread.
 
-To install from source, you will need autools installed:
+To install from the git source, you will need autools installed
+to run autoreconf:
 
-$ autoreconf -fi
-$ ./configure
-$ make
-$ sudo make install
+  $ autoreconf -fi
+
+To build the source after this, or when using the source tarball,
+run these commands:
+
+  $ ./configure
+  $ make
+  $ make install
 
 See https://sourceforge.net/projects/lsdvd/ for documentation, to report
 bugs, follow progress in git, and follow the development mailing list.
