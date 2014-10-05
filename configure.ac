@@ -1,5 +1,6 @@
 AC_INIT([lsdvd], [0.17])
 AM_INIT_AUTOMAKE([foreign])
+m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES([yes])])
 AC_PROG_CC
 AS_IF([test "x$GCC" = "xyes"],
   [CFLAGS="${CFLAGS} -W -Wall -Wcast-align -Wcast-qual -Wpointer-arith -Wreturn-type -Wmissing-declarations -Wmissing-prototypes -Wstrict-prototypes -Wformat -Werror=format-security"])

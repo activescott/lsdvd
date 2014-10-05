@@ -1,6 +1,8 @@
 2014-XX-XX 0.18
 
  * Avoid segfault when hitting a NULL pointer in the IFO structure.
+ * Change build rules to supress compiler flags, to make it easier to
+   spot warnings.
 
 2014-10-03 0.17
 
