@@ -1,3 +1,7 @@
+2014-XX-XX 0.18
+
+ * Avoid segfault when hitting a NULL pointer in the IFO structure.
+
 2014-10-03 0.17
 
  * Ignore 'phantom' audio, subtitle tracks

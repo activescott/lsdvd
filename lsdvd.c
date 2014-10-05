@@ -327,7 +327,8 @@ int main(int argc, char *argv[])
 		if ( opt_t == j+1 || opt_t == 0 ) {
 
 			/* GENERAL */
-			if (ifo[ifo_zero->tt_srpt->title[j].title_set_nr]->vtsi_mat) {
+			if (ifo[ifo_zero->tt_srpt->title[j].title_set_nr]
+			    && ifo[ifo_zero->tt_srpt->title[j].title_set_nr]->vtsi_mat) {
 
 				dvd_info.titles[j].enabled = 1;
 
