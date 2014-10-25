@@ -165,38 +165,38 @@ static char* lang_name(char* code)
 
 static void version(void)
 {
-	fprintf(stderr, "lsdvd %s - GPL Copyright (c) 2002-2005, 2014 \"Written\" by Chris Phillips <acid_kewpie@users.sf.net>\n", VERSION);
+	printf("lsdvd %s - GPL Copyright (c) 2002-2005, 2014 \"Written\" by Chris Phillips <acid_kewpie@users.sf.net>\n", VERSION);
 }
 
 static void usage(void)
 {
 	version();
-	fprintf(stderr, "Usage: %s [options] [-t track_number] [dvd path] \n", program_name);
-	fprintf(stderr, "\n");
-	fprintf(stderr, "Options:\n");
-	fprintf(stderr, "\tExtra information:\n");
-	fprintf(stderr, "\t  -a audio streams\n");
-	fprintf(stderr, "\t  -d cells\n");
-	fprintf(stderr, "\t  -n angles\n");
-	fprintf(stderr, "\t  -c chapters\n");
-	fprintf(stderr, "\t  -s subpictures\n");
-	fprintf(stderr, "\t  -P palette\n");
-	fprintf(stderr, "\t  -v video\n");
-	fprintf(stderr, "\t  -x all information\n");
-	fprintf(stderr, "\n");
-	fprintf(stderr, "\tFormatting:\n");
-	fprintf(stderr, "\t  -Oh output as human readable (default)\n");
-	fprintf(stderr, "\t  -Op output as Perl\n");
-	fprintf(stderr, "\t  -Oy output as Python\n");
-	fprintf(stderr, "\t  -Or output as Ruby\n");
-	fprintf(stderr, "\t  -Ox output as XML\n");
-	/* fprintf(stderr, "\t  -p output as Perl [deprecated]\n"); */
-	fprintf(stderr, "\n");
-	fprintf(stderr, "\tOther options:\n");
-	fprintf(stderr, "\t  -q quiet - no summary totals\n");
-	fprintf(stderr, "\t  -h this message\n");
-	fprintf(stderr, "\t  -V version information\n");
-	fprintf(stderr, "\n");
+	printf("Usage: %s [options] [-t track_number] [dvd path] \n", program_name);
+	printf("\n");
+	printf("Options:\n");
+	printf("\tExtra information:\n");
+	printf("\t  -a audio streams\n");
+	printf("\t  -d cells\n");
+	printf("\t  -n angles\n");
+	printf("\t  -c chapters\n");
+	printf("\t  -s subpictures\n");
+	printf("\t  -P palette\n");
+	printf("\t  -v video\n");
+	printf("\t  -x all information\n");
+	printf("\n");
+	printf("\tFormatting:\n");
+	printf("\t  -Oh output as human readable (default)\n");
+	printf("\t  -Op output as Perl\n");
+	printf("\t  -Oy output as Python\n");
+	printf("\t  -Or output as Ruby\n");
+	printf("\t  -Ox output as XML\n");
+	/* printf("\t  -p output as Perl [deprecated]\n"); */
+	printf("\n");
+	printf("\tOther options:\n");
+	printf("\t  -q quiet - no summary totals\n");
+	printf("\t  -h this message\n");
+	printf("\t  -V version information\n");
+	printf("\n");
 }
 
 int opt_a=0, opt_c=0, opt_n=0, opt_p=0, opt_q=0, opt_s=0, opt_t=0, opt_v=0, opt_x=0, opt_d=0, opt_P=0;
