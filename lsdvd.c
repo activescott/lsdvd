@@ -165,7 +165,7 @@ static char* lang_name(char* code)
 
 static void version(void)
 {
-	fprintf(stderr, "lsdvd "VERSION" - GPL Copyright (c) 2002-2005, 2014 \"Written\" by Chris Phillips <acid_kewpie@users.sf.net>\n");
+	fprintf(stderr, "lsdvd %s - GPL Copyright (c) 2002-2005, 2014 \"Written\" by Chris Phillips <acid_kewpie@users.sf.net>\n", VERSION);
 }
 
 static void usage(void)
