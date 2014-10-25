@@ -54,26 +54,26 @@ language[] = {
 	{ "ug", "Uighur" }, { "uk", "Ukrainian" }, { "ur", "Urdu" }, { "uz", "Uzbek" }, { "vi", "Vietnamese" },
 	{ "vo", "Volapuk" }, { "wo", "Wolof" }, { "xh", "Xhosa" }, { "yi", "Yiddish" }, { "yo", "Yoruba" }, { "za", "Zhuang" },
 	{ "zh", "Chinese" }, { "zu", "Zulu" }, { "xx", "Unknown" }, { "\0", "Unknown" } };
-char *video_format[2] = {"NTSC", "PAL"};
+const char *video_format[2] = {"NTSC", "PAL"};
 /* 28.9.2003: Chicken run's aspect ratio is 16:9 or 1.85:1, at index
    1.  Addionaly using ' in the quoting makes the perl output not
    parse so changed to " */
-char *aspect_ratio[4] = {"4/3", "16/9", "\"?:?\"", "16/9"};
-char *quantization[4] = {"16bit", "20bit", "24bit", "drc"};
-char *mpeg_version[2] = {"mpeg1", "mpeg2"};
+const char *aspect_ratio[4] = {"4/3", "16/9", "\"?:?\"", "16/9"};
+const char *quantization[4] = {"16bit", "20bit", "24bit", "drc"};
+const char *mpeg_version[2] = {"mpeg1", "mpeg2"};
 /* 28.9.2003: The European chicken run title has height index 3, and
    576 lines seems right, mplayer -vop cropdetect shows from 552 to
    576 lines.  What the correct value is for index 2 is harder to say */
-char *video_height[4] = {"480", "576", "???", "576"};
-char *video_width[4]  = {"720", "704", "352", "352"};
-char *permitted_df[4] = {"P&S + Letter", "Pan&Scan", "Letterbox", "?"};
-char *audio_format[7] = {"ac3", "?", "mpeg1", "mpeg2", "lpcm ", "sdds ", "dts"};
+const char *video_height[4] = {"480", "576", "???", "576"};
+const char *video_width[4]  = {"720", "704", "352", "352"};
+const char *permitted_df[4] = {"P&S + Letter", "Pan&Scan", "Letterbox", "?"};
+const char *audio_format[7] = {"ac3", "?", "mpeg1", "mpeg2", "lpcm ", "sdds ", "dts"};
 int   audio_id[7]     = {0x80, 0, 0xC0, 0xC0, 0xA0, 0, 0x88};
 /* 28.9.2003: Chicken run again, it has frequency index of 1.
    According to dvd::rip the frequency is 48000 */
-char *sample_freq[2]  = {"48000", "48000"};
-char *audio_type[5]   = {"Undefined", "Normal", "Impaired", "Comments1", "Comments2"};
-char *subp_type[16]   = {"Undefined", "Normal", "Large", "Children", "reserved", "Normal_CC", "Large_CC", "Children_CC",
+const char *sample_freq[2]  = {"48000", "48000"};
+const char *audio_type[5]   = {"Undefined", "Normal", "Impaired", "Comments1", "Comments2"};
+const char *subp_type[16]   = {"Undefined", "Normal", "Large", "Children", "reserved", "Normal_CC", "Large_CC", "Children_CC",
 	"reserved", "Forced", "reserved", "reserved", "reserved", "Director", "Large_Director", "Children_Director"};
 double frames_per_s[4] = {-1.0, 25.00, -1.0, 29.97};
 
