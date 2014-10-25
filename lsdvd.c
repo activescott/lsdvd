@@ -66,7 +66,7 @@ const char *mpeg_version[2] = {"mpeg1", "mpeg2"};
    576 lines.  What the correct value is for index 2 is harder to say */
 const char *video_height[4] = {"480", "576", "???", "576"};
 const char *video_width[4]  = {"720", "704", "352", "352"};
-const char *permitted_df[4] = {"P&S + Letter", "Pan&Scan", "Letterbox", "?"};
+const char *permitted_df[4] = {"Pan and Scan + Letterbox", "Pan and Scan", "Letterbox", "?"};
 const char *audio_format[7] = {"ac3", "?", "mpeg1", "mpeg2", "lpcm ", "sdds ", "dts"};
 int   audio_id[7]     = {0x80, 0, 0xC0, 0xC0, 0xA0, 0, 0x88};
 /* 28.9.2003: Chicken run again, it has frequency index of 1.
