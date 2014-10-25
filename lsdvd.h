@@ -1,6 +1,20 @@
 #ifndef _LSDVD_H_
 #define _LSDVD_H_
 
+#ifdef __linux__
+#define DEFAULT_DVD_DEVICE "/dev/sr0"
+#elif __FreeBSD__ || __DragonFly__
+#define DEFAULT_DVD_DEVICE "/dev/acd0"
+#elif __NetBSD__
+#define DEFAULT_DVD_DEVICE "/dev/cd0d"
+#elif __OpenBSD__
+#define DEFAULT_DVD_DEVICE "/dev/cd0c"
+#elif __APPLE__ && __MACH__
+#define DEFAULT_DVD_DEVICE "/dev/disk1"
+#else
+#define DEFAULT_DVD_DEVICE "/dev/dvd"
+#endif
+
 extern const char *video_format[2];
 extern const char *aspect_ratio[4];
 extern const char *quantization[4];
