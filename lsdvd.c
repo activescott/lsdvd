@@ -58,7 +58,7 @@ const char *video_format[2] = {"NTSC", "PAL"};
 /* 28.9.2003: Chicken run's aspect ratio is 16:9 or 1.85:1, at index
    1.  Addionaly using ' in the quoting makes the perl output not
    parse so changed to " */
-const char *aspect_ratio[4] = {"4/3", "16/9", "\"?:?\"", "16/9"};
+const char *aspect_ratio[4] = {"4/3", "16/9", "\"?/?\"", "16/9"};
 const char *quantization[4] = {"16bit", "20bit", "24bit", "drc"};
 const char *mpeg_version[2] = {"mpeg1", "mpeg2"};
 /* 28.9.2003: The European chicken run title has height index 3, and
@@ -67,7 +67,7 @@ const char *mpeg_version[2] = {"mpeg1", "mpeg2"};
 const char *video_height[4] = {"480", "576", "???", "576"};
 const char *video_width[4]  = {"720", "704", "352", "352"};
 const char *permitted_df[4] = {"Pan and Scan + Letterbox", "Pan and Scan", "Letterbox", "?"};
-const char *audio_format[7] = {"ac3", "?", "mpeg1", "mpeg2", "lpcm ", "sdds ", "dts"};
+const char *audio_format[7] = {"ac3", "?", "mpeg1", "mpeg2", "lpcm", "sdds", "dts"};
 int   audio_id[7]     = {0x80, 0, 0xC0, 0xC0, 0xA0, 0, 0x88};
 /* 28.9.2003: Chicken run again, it has frequency index of 1.
    According to dvd::rip the frequency is 48000 */
