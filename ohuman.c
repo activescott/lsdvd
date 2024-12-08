@@ -119,6 +119,7 @@ void ohuman_print(struct dvd_info *dvd_info) {
 		}
 	}
 	}
+	printf("DVDDiscID: %s\n", dvd_info->dvddiscid);
 
 	if (! opt_t) {
 		printf("Longest track: %02d\n", dvd_info->longest_track);

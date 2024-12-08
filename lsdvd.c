@@ -21,6 +21,7 @@
 #include <unistd.h>
 #include <getopt.h>
 #include <dvdread/ifo_read.h>
+#include <dvdread/dvd_reader.h>
 #include "lsdvd.h"
 #include "ocode.h"
 
@@ -328,6 +329,20 @@ int main(int argc, char *argv[])
 
 	dvd_info.title_count = titles;
 	dvd_info.titles = calloc(titles, sizeof(*dvd_info.titles));
+
+	// Format the 128 bit result from DVDDiscID() the same way
+	// dvd_info from https://github.com/beandog/dvd_info/ do it,
+	// to allow the IDs to be compatible.
+	uint8_t dvdread_dvddiscid[16];
+	if (0 != DVDDiscID(dvd, dvdread_dvddiscid)) {
+		fprintf (stderr, "Unable to extract DVDDiscID from disc!\n");
+		return 7;
+	} else {
+		for(size_t p = 0; p < sizeof(dvdread_dvddiscid); p++)
+			snprintf(&dvd_info.dvddiscid[2 * p],
+				 sizeof(dvd_info.dvddiscid) - 2 * p,
+				 "%02x", dvdread_dvddiscid[p]);
+	}
 
 	for (j=0; j < titles; j++) {
 

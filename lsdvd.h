@@ -105,6 +105,7 @@ struct dvd_info {
 		int *palette;
 	} *titles;
 	int longest_track;
+	char dvddiscid[16*2+1]; // 128 bit MD5 sum as hex number
 };
 
 void ohuman_print(struct dvd_info *dvd_info);

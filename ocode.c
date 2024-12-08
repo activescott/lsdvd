@@ -268,6 +268,7 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
         }
         }
         RETURN;
+        DEF("dvddiscid", "%s", dvd_info->dvddiscid);
         if (! opt_t) {
 
                 DEF("longest_track", "%d", dvd_info->longest_track);
