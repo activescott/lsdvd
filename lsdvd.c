@@ -242,6 +242,7 @@ int main(int argc, char *argv[])
 	int has_title = 0, ret = 0;
 	int max_length = 0, max_track = 0;
 	struct stat dvd_stat;
+	struct dvd_info dvd_info;
 
 	program_name = argv[0];
 
@@ -311,8 +312,6 @@ int main(int argc, char *argv[])
 	has_title = get_title_name(dvd_device, title);
 
 	vmgi_mat = ifo_zero->vmgi_mat;
-
-	struct dvd_info dvd_info;
 
 	dvd_info.discinfo.device = dvd_device;
 	dvd_info.discinfo.disc_title = has_title ? "unknown" : title;
@@ -441,13 +440,14 @@ int main(int argc, char *argv[])
 
 				cell = 0;
 				if (opt_c) {
+					int ms;
 					dvd_info.titles[j].chapters = calloc(dvd_info.titles[j].chapter_count, sizeof(*dvd_info.titles[j].chapters));
 
-					int ms;
 					for (i=0; i<dvd_info.titles[j].chapter_count; i++)
 					{
+						int next;
 						ms=0;
-						int next = pgc->program_map[i+1];
+						next = pgc->program_map[i+1];
 						if (i == pgc->nr_of_programs - 1) next = pgc->nr_of_cells + 1;
 
 						while (cell < next - 1)
