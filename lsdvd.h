@@ -19,7 +19,7 @@ extern const char *video_format[2];
 extern const char *aspect_ratio[4];
 extern const char *quantization[4];
 extern const char *mpeg_version[2];
-extern const char *video_height[4];
+extern const char *video_height[2][4];
 extern const char *video_width[4];
 extern const char *permitted_df[4];
 extern const char *audio_format[7];

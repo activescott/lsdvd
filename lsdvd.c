@@ -64,10 +64,9 @@ const char *video_format[2] = {"NTSC", "PAL"};
 const char *aspect_ratio[4] = {"4/3", "16/9", "\"?/?\"", "16/9"};
 const char *quantization[4] = {"16bit", "20bit", "24bit", "drc"};
 const char *mpeg_version[2] = {"mpeg1", "mpeg2"};
-/* 28.9.2003: The European chicken run title has height index 3, and
-   576 lines seems right, mplayer -vop cropdetect shows from 552 to
-   576 lines.  What the correct value is for index 2 is harder to say */
-const char *video_height[4] = {"480", "576", "???", "576"};
+const char *video_height[2][4] = {
+	{"480", "480", "480", "240"},
+	{"576", "576", "576", "288"} };
 const char *video_width[4]  = {"720", "704", "352", "352"};
 const char *permitted_df[4] = {"Pan and Scan + Letterbox", "Pan and Scan", "Letterbox", "?"};
 const char *audio_format[7] = {"ac3", "?", "mpeg1", "mpeg2", "lpcm", "sdds", "dts"};
@@ -393,7 +392,12 @@ int main(int argc, char *argv[])
 					dvd_info.titles[j].parameter.format = video_format[video_attr->video_format];
 					dvd_info.titles[j].parameter.aspect = aspect_ratio[video_attr->display_aspect_ratio];
 					dvd_info.titles[j].parameter.width = video_width[video_attr->picture_size];
-					dvd_info.titles[j].parameter.height = video_height[video_attr->video_format];
+					if (0 <= video_attr->video_format && video_attr->video_format < 2) {
+						dvd_info.titles[j].parameter.height = video_height[video_attr->video_format][video_attr->picture_size];
+					} else {
+						fprintf (stderr, "Invalid video format %d!\n", video_attr->video_format);
+						return 6;
+					}
 					dvd_info.titles[j].parameter.df = permitted_df[video_attr->permitted_df];
 
 				}
