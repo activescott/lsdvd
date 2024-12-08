@@ -1,5 +1,12 @@
 2014-XX-XX 0.18
 
+ * Simplified autoconf setup, dropped --enable-debug option.
+ * Improved video resolution reporting (Fixes #8).
+ * Applied patches fetched from BSDs (Fixes #7).
+ * Corrected Perl output (Fixes #1).
+ * Adjusted Pan and Scan entries to produce valid XML.
+ * Changed --help output from stderr to stdout.
+ * Corrected aspect ratio and audio format formatting.
  * Avoid segfault when hitting a NULL pointer in the IFO structure.
  * Change build rules to supress compiler flags, to make it easier to
    spot warnings.
