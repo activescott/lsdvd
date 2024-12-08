@@ -31,19 +31,19 @@ struct Syntax debug_syntax = {
 };
 
 struct Syntax perl_syntax = {
-        "  ",
-        "%s => ",
-        ",\n",
-        "our %%%s = (\n",
-        "%s => {\n",
-        "{\n",
-        "our @%s = (\n",
-        "%s => [\n",
-        ",\n",
-        ");\n",
-        ");\n",
-        "},\n",
-        "],\n"
+        "  ",             // indent
+        "%s => ",         // def
+        ",\n",            // def_sep
+        "our %%%s = {\n", // hash_outer
+        "%s => {\n",      // hash_inner
+        "{\n",            // hash_anon
+        "our @%s = [\n",  // array_outer
+        "%s => [\n",      // array_inner
+        ",\n",            // adef_sep
+        "};\n",           // return_hash_outer
+        "];\n",           // return_array_outer
+        "},\n",           // return_hash_inner
+        "],\n"            // return_array_inner
 };
 
 struct Syntax python_syntax = {
