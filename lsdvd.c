@@ -13,6 +13,7 @@
  *  2003-04-19  Cleanups get_title_name, added dvdtime2msec, added helper macros,
  *			  output info structures in form of a Perl module, by Henk Vergonet.
  */
+#include <ctype.h>
 #include <stdint.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -30,34 +31,155 @@
 
 static struct { char code[3];	char name[20];}
 language[] = {
-	{ "  ", "Not Specified" }, { "aa", "Afar" },	{ "ab", "Abkhazian" }, { "af", "Afrikaans" },	{ "am", "Amharic" },
-	{ "ar", "Arabic" }, { "as", "Assamese" },	{ "ay", "Aymara" }, { "az", "Azerbaijani" }, { "ba", "Bashkir" },
-	{ "be", "Byelorussian" }, { "bg", "Bulgarian" }, { "bh", "Bihari" }, { "bi", "Bislama" }, { "bn", "Bengali; Bangla" },
-	{ "bo", "Tibetan" }, { "br", "Breton" }, { "ca", "Catalan" }, { "co", "Corsican" }, { "cs", "Czech" },
-	{ "cy", "Welsh" }, { "da", "Dansk" }, { "de", "Deutsch" }, { "dz", "Bhutani" }, { "el", "Greek" }, { "en", "English" },
-	{ "eo", "Esperanto" }, { "es", "Espanol" }, { "et", "Estonian" }, { "eu", "Basque" }, { "fa", "Persian" },
-	{ "fi", "Suomi" }, { "fj", "Fiji" }, { "fo", "Faroese" }, { "fr", "Francais" }, { "fy", "Frisian" }, { "ga", "Gaelic" },
-	{ "gd", "Scots Gaelic" }, { "gl", "Galician" }, { "gn", "Guarani" }, { "gu", "Gujarati" }, { "ha", "Hausa" },
-	{ "he", "Hebrew" }, { "hi", "Hindi" }, { "hr", "Hrvatski" }, { "hu", "Magyar" }, { "hy", "Armenian" },
-	{ "ia", "Interlingua" }, { "id", "Indonesian" }, { "ie", "Interlingue" }, { "ik", "Inupiak" }, { "in", "Indonesian" },
-	{ "is", "Islenska" }, { "it", "Italiano" }, { "iu", "Inuktitut" }, { "iw", "Hebrew" }, { "ja", "Japanese" },
-	{ "ji", "Yiddish" }, { "jw", "Javanese" }, { "ka", "Georgian" }, { "kk", "Kazakh" }, { "kl", "Greenlandic" },
-	{ "km", "Cambodian" }, { "kn", "Kannada" }, { "ko", "Korean" }, { "ks", "Kashmiri" }, { "ku", "Kurdish" },
-	{ "ky", "Kirghiz" }, { "la", "Latin" }, { "ln", "Lingala" }, { "lo", "Laothian" }, { "lt", "Lithuanian" },
-	{ "lv", "Latvian, Lettish" }, { "mg", "Malagasy" }, { "mi", "Maori" }, { "mk", "Macedonian" }, { "ml", "Malayalam" },
-	{ "mn", "Mongolian" }, { "mo", "Moldavian" }, { "mr", "Marathi" }, { "ms", "Malay" }, { "mt", "Maltese" },
-	{ "my", "Burmese" }, { "na", "Nauru" }, { "ne", "Nepali" }, { "nl", "Nederlands" }, { "no", "Norsk" }, { "oc", "Occitan" },
-	{ "om", "Oromo" }, { "or", "Oriya" }, { "pa", "Punjabi" }, { "pl", "Polish" }, { "ps", "Pashto, Pushto" },
-	{ "pt", "Portugues" }, { "qu", "Quechua" }, { "rm", "Rhaeto-Romance" }, { "rn", "Kirundi" }, { "ro", "Romanian"  },
-	{ "ru", "Russian" }, { "rw", "Kinyarwanda" }, { "sa", "Sanskrit" }, { "sd", "Sindhi" }, { "sg", "Sangho" },
-	{ "sh", "Serbo-Croatian" }, { "si", "Sinhalese" }, { "sk", "Slovak" }, { "sl", "Slovenian" }, { "sm", "Samoan" },
- 	{ "sn", "Shona"  }, { "so", "Somali" }, { "sq", "Albanian" }, { "sr", "Serbian" }, { "ss", "Siswati" },
-	{ "st", "Sesotho" }, { "su", "Sundanese" }, { "sv", "Svenska" }, { "sw", "Swahili" }, { "ta", "Tamil" },
-	{ "te", "Telugu" }, { "tg", "Tajik" }, { "th", "Thai" }, { "ti", "Tigrinya" }, { "tk", "Turkmen" }, { "tl", "Tagalog" },
-	{ "tn", "Setswana" }, { "to", "Tonga" }, { "tr", "Turkish" }, { "ts", "Tsonga" }, { "tt", "Tatar" }, { "tw", "Twi" },
-	{ "ug", "Uighur" }, { "uk", "Ukrainian" }, { "ur", "Urdu" }, { "uz", "Uzbek" }, { "vi", "Vietnamese" },
-	{ "vo", "Volapuk" }, { "wo", "Wolof" }, { "xh", "Xhosa" }, { "yi", "Yiddish" }, { "yo", "Yoruba" }, { "za", "Zhuang" },
-	{ "zh", "Chinese" }, { "zu", "Zulu" }, { "xx", "Unknown" }, { "\0", "Unknown" } };
+	{ "  ", "Not Specified" },
+	{ "aa", "Afar" },
+	{ "ab", "Abkhazian" },
+	{ "af", "Afrikaans" },
+	{ "am", "Amharic" },
+	{ "ar", "Arabic" },
+	{ "as", "Assamese" },
+	{ "ay", "Aymara" },
+	{ "az", "Azerbaijani" },
+	{ "ba", "Bashkir" },
+	{ "be", "Byelorussian" },
+	{ "bg", "Bulgarian" },
+	{ "bh", "Bihari" },
+	{ "bi", "Bislama" },
+	{ "bn", "Bengali; Bangla" },
+	{ "bo", "Tibetan" },
+	{ "br", "Breton" },
+	{ "ca", "Catalan" },
+	{ "co", "Corsican" },
+	{ "cs", "Czech" },
+	{ "cy", "Welsh" },
+	{ "da", "Dansk" },
+	{ "de", "Deutsch" },
+	{ "dz", "Bhutani" },
+	{ "el", "Greek" },
+	{ "en", "English" },
+	{ "eo", "Esperanto" },
+	{ "es", "Espanol" },
+	{ "et", "Estonian" },
+	{ "eu", "Basque" },
+	{ "fa", "Persian" },
+	{ "fi", "Suomi" },
+	{ "fj", "Fiji" },
+	{ "fo", "Faroese" },
+	{ "fr", "Francais" },
+	{ "fy", "Frisian" },
+	{ "ga", "Gaelic" },
+	{ "gd", "Scots Gaelic" },
+	{ "gl", "Galician" },
+	{ "gn", "Guarani" },
+	{ "gu", "Gujarati" },
+	{ "ha", "Hausa" },
+	{ "he", "Hebrew" },
+	{ "hi", "Hindi" },
+	{ "hr", "Hrvatski" },
+	{ "hu", "Magyar" },
+	{ "hy", "Armenian" },
+	{ "ia", "Interlingua" },
+	{ "id", "Indonesian" },
+	{ "ie", "Interlingue" },
+	{ "ik", "Inupiak" },
+	{ "in", "Indonesian" },
+	{ "is", "Islenska" },
+	{ "it", "Italiano" },
+	{ "iu", "Inuktitut" },
+	{ "iw", "Hebrew" },
+	{ "ja", "Japanese" },
+	{ "ji", "Yiddish" },
+	{ "jw", "Javanese" },
+	{ "ka", "Georgian" },
+	{ "kk", "Kazakh" },
+	{ "kl", "Greenlandic" },
+	{ "km", "Cambodian" },
+	{ "kn", "Kannada" },
+	{ "ko", "Korean" },
+	{ "ks", "Kashmiri" },
+	{ "ku", "Kurdish" },
+	{ "ky", "Kirghiz" },
+	{ "la", "Latin" },
+	{ "ln", "Lingala" },
+	{ "lo", "Laothian" },
+	{ "lt", "Lithuanian" },
+	{ "lv", "Latvian, Lettish" },
+	{ "mg", "Malagasy" },
+	{ "mi", "Maori" },
+	{ "mk", "Macedonian" },
+	{ "ml", "Malayalam" },
+	{ "mn", "Mongolian" },
+	{ "mo", "Moldavian" },
+	{ "mr", "Marathi" },
+	{ "ms", "Malay" },
+	{ "mt", "Maltese" },
+	{ "my", "Burmese" },
+	{ "na", "Nauru" },
+	{ "ne", "Nepali" },
+	{ "nl", "Nederlands" },
+	{ "nb", "Norwegian bokmål" },
+	{ "no", "Norwegian" },
+	{ "nn", "Norwegian Nynorsk" },
+	{ "oc", "Occitan" },
+	{ "om", "Oromo" },
+	{ "or", "Oriya" },
+	{ "pa", "Punjabi" },
+	{ "pl", "Polish" },
+	{ "ps", "Pashto, Pushto" },
+	{ "pt", "Portugues" },
+	{ "qu", "Quechua" },
+	{ "rm", "Rhaeto-Romance" },
+	{ "rn", "Kirundi" },
+	{ "ro", "Romanian"  },
+	{ "ru", "Russian" },
+	{ "rw", "Kinyarwanda" },
+	{ "sa", "Sanskrit" },
+	{ "sd", "Sindhi" },
+	{ "sg", "Sangho" },
+	{ "sh", "Serbo-Croatian" },
+	{ "si", "Sinhalese" },
+	{ "sk", "Slovak" },
+	{ "sl", "Slovenian" },
+	{ "sm", "Samoan" },
+	{ "sn", "Shona"  },
+	{ "so", "Somali" },
+	{ "sq", "Albanian" },
+	{ "sr", "Serbian" },
+	{ "ss", "Siswati" },
+	{ "st", "Sesotho" },
+	{ "su", "Sundanese" },
+	{ "sv", "Svenska" },
+	{ "sw", "Swahili" },
+	{ "ta", "Tamil" },
+	{ "te", "Telugu" },
+	{ "tg", "Tajik" },
+	{ "th", "Thai" },
+	{ "ti", "Tigrinya" },
+	{ "tk", "Turkmen" },
+	{ "tl", "Tagalog" },
+	{ "tn", "Setswana" },
+	{ "to", "Tonga" },
+	{ "tr", "Turkish" },
+	{ "ts", "Tsonga" },
+	{ "tt", "Tatar" },
+	{ "tw", "Twi" },
+	{ "ug", "Uighur" },
+	{ "uk", "Ukrainian" },
+	{ "ur", "Urdu" },
+	{ "uz", "Uzbek" },
+	{ "vi", "Vietnamese" },
+	{ "vo", "Volapuk" },
+	{ "wo", "Wolof" },
+	{ "xh", "Xhosa" },
+	{ "yi", "Yiddish" },
+	{ "yo", "Yoruba" },
+	{ "za", "Zhuang" },
+	{ "zh", "Chinese" },
+	{ "zu", "Zulu" },
+
+	{ "xx", "Unknown" },
+	{ "\0", "EOL" }
+};
 const char *video_format[2] = {"NTSC", "PAL"};
 /* 28.9.2003: Chicken run's aspect ratio is 16:9 or 1.85:1, at index
    1.  Addionaly using ' in the quoting makes the perl output not
@@ -170,6 +292,17 @@ static char* lang_name(char* code)
 	int k=0;
 	while (memcmp(language[k].code, code, 2) && language[k].name[0] ) { k++; }
 	return language[k].name;
+}
+
+// Return true if the lang code consist of ascii characters or space,
+// and false if not.
+static int is_plausable_lang_code(uint16_t lang_code)
+{
+	uint8_t c1 = lang_code >> 8;
+	uint8_t c2 = lang_code & 0xff;
+	if ((isalpha(c1) || ' ' == c1) && (isalpha(c2) || ' ' == c2))
+		return 1;
+	return 0;
 }
 
 static void version(void)
@@ -446,8 +579,11 @@ int main(int argc, char *argv[])
 							continue;
 						}
 						audio_attr = &vtsi_mat->vts_audio_attr[i];
-						sprintf(lang_code, "%c%c", audio_attr->lang_code>>8, audio_attr->lang_code & 0xff);
-						if (!lang_code[0]) { lang_code[0] = 'x'; lang_code[1] = 'x'; }
+						if (is_plausable_lang_code(audio_attr->lang_code)) {
+							sprintf(lang_code, "%c%c", audio_attr->lang_code>>8, audio_attr->lang_code & 0xff);
+						} else {
+							lang_code[0] = 'x'; lang_code[1] = 'x';
+						}
 
 						dvd_info.titles[j].audiostreams[k].langcode = strdup(lang_code);
 						dvd_info.titles[j].audiostreams[k].language = lang_name(lang_code);
@@ -520,9 +656,11 @@ int main(int argc, char *argv[])
 						if ((pgc->subp_control[k] & 0x80000000) == 0)
 							continue;
 						subp_attr = &vtsi_mat->vts_subp_attr[i];
-						sprintf(lang_code, "%c%c", subp_attr->lang_code>>8, subp_attr->lang_code & 0xff);
-						if (!lang_code[0]) { lang_code[0] = 'x'; lang_code[1] = 'x'; }
-
+						if (is_plausable_lang_code(subp_attr->lang_code)) {
+							sprintf(lang_code, "%c%c", subp_attr->lang_code>>8, subp_attr->lang_code & 0xff);
+						} else {
+							lang_code[0] = 'x'; lang_code[1] = 'x';
+						}
 						dvd_info.titles[j].subtitles[k].langcode = strdup(lang_code);
 						dvd_info.titles[j].subtitles[k].language = lang_name(lang_code);
 						dvd_info.titles[j].subtitles[k].content = subp_type[subp_attr->code_extension];
