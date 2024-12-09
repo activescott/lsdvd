@@ -161,9 +161,9 @@ void oxml_print(struct dvd_info *dvd_info) {
 	}
 	}
 	}
+	XMLDEF("dvddiscid", "%s", dvd_info->dvddiscid);
 
 	if (! opt_t) {
-		XMLDEF("dvddiscid", "%s", dvd_info->dvddiscid);
 		XMLDEF("longest_track", "%d", dvd_info->longest_track);
 	}
 	XMLSTOP;
