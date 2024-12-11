@@ -1,0 +1,10 @@
+<dvdauthor>
+    <vmgm />
+    <titleset>
+        <titles>
+            <pgc>
+                <vob file="testdvd-pal.mpeg" />
+            </pgc>
+        </titles>
+    </titleset>
+</dvdauthor>

@@ -1,3 +1,4 @@
+SUBDIRS = testsuite
 bin_PROGRAMS = lsdvd
 lsdvd_SOURCES = lsdvd.c ocode.c ohuman.c oxml.c lsdvd.h oxml.h ocode.h lsdvd.1
 lsdvd_CFLAGS = $(DVDREAD_CFLAGS)

@@ -1,0 +1,11 @@
+#!/bin/sh
+
+set -e
+
+../lsdvd -Op -x dvd-pal.iso > lsdvd-pal.pl
+
+perl -wc lsdvd-pal.pl
+
+../lsdvd -Op -x dvd-ntsc.iso > lsdvd-ntsc.pl
+
+perl -wc lsdvd-ntsc.pl

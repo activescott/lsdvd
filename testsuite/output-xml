@@ -1,0 +1,7 @@
+#!/bin/sh
+
+set -e
+
+../lsdvd -Ox -x dvd-pal.iso > lsdvd.xml
+
+xmllint lsdvd.xml

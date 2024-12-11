@@ -7,5 +7,5 @@ AS_IF([test "x$GCC" = "xyes"],
 CFLAGS="${CFLAGS} -g"
 AC_SYS_LARGEFILE
 PKG_CHECK_MODULES([DVDREAD], [dvdread >= 4.1.3])
-AC_CONFIG_FILES([Makefile])
+AC_CONFIG_FILES([Makefile testsuite/Makefile])
 AC_OUTPUT
