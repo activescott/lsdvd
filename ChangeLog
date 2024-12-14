@@ -1,4 +1,4 @@
-2014-XX-XX 0.18
+2021-12-XX 0.18
 
  * Simplified autoconf setup, dropped --enable-debug option.
  * Improved video resolution reporting (Fixes #8).
@@ -11,6 +11,10 @@
  * Change build rules to supress compiler flags, to make it easier to
    spot warnings.
  * Set default DVD device based on OS (Linux, *BSD, Darwin)
+ * Added libdvdread DVDDiscID to output.
+ * Corrected typo in longest track value in XML format.
+ * Switched XML output to use libxml to avoid string encoding issues.
+ * Added simple build time test suite.
 
 2014-10-03 0.17
 
