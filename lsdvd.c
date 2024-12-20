@@ -330,6 +330,7 @@ static void usage(void)
 	printf("\t  -Oh output as human readable (default)\n");
 	printf("\t  -Op output as Perl\n");
 	printf("\t  -Oy output as Python\n");
+	printf("\t  -Oj output as JSON\n");
 	printf("\t  -Or output as Ruby\n");
 	printf("\t  -Ox output as XML\n");
 	/* printf("\t  -p output as Perl [deprecated]\n"); */
@@ -686,6 +687,9 @@ int main(int argc, char *argv[])
 				break;
                         case 'y':
 			       ocode_print(&python_syntax, &dvd_info);
+				break;
+                        case 'j':
+				ocode_print(&json_syntax, &dvd_info);
 				break;
 			case 'x':
 				oxml_print(&dvd_info);

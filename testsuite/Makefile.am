@@ -4,11 +4,12 @@
 #
 # Debian packages needed: dvdauthor ffmpeg genisoimage make k3b
 
-TESTS = output-complete output-debug output-perl output-python output-ruby output-xml
+TESTS = output-complete output-debug \
+  output-json output-perl output-python output-ruby output-xml
 CLEANFILES = dvd-pal.iso testdvd-pal.mpeg \
  dvd-ntsc.iso testdvd-ntsc.mpeg \
  testdvd-ntsc.xml \
- lsdvd.debug lsdvd-pal.pl lsdvd-ntsc.pl lsdvd.py lsdvd.r lsdvd.xml
+ lsdvd.debug lsdvd-pal.pl lsdvd-ntsc.pl lsdvd.json lsdvd.py lsdvd.r lsdvd.xml
 
 $(TESTS): ../lsdvd dvd-pal.iso  dvd-ntsc.iso
 
