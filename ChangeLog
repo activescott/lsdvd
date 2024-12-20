@@ -17,6 +17,7 @@
  * Added simple build time test suite.
  * Cleaned up language code handling and adding missing mapping for
    language codes 'nb' and 'nn'.
+ * Added JSON output support using -Oj.
 
 2014-10-03 0.17
 
