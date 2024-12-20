@@ -1,10 +1,10 @@
 lsdvd is a program that reads information about a DVD and outputs it
-to the console in various formats: human-readable, perl, python, ruby
-and XML.
+to the console in various formats: human-readable, json, perl, python,
+ruby and XML.
 
 Run 'lsdvd --help' to see options.
 
-The only required library is libvdread.
+The only required libraries are libvdread and libxml.
 
 To install from the git source, you will need autools installed
 to run autoreconf:
