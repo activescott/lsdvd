@@ -1,4 +1,4 @@
-2021-12-XX 0.18
+2024-12-20 0.18
 
  * Simplified autoconf setup, dropped --enable-debug option.
  * Improved video resolution reporting (Fixes #8).
