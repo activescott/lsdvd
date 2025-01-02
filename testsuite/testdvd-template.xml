@@ -3,7 +3,7 @@
     <titleset>
         <titles>
             <pgc>
-                <vob file="testdvd-pal.mpeg" />
+                <vob file="testsuite/testdvd-format.mpeg" />
             </pgc>
         </titles>
     </titleset>

@@ -2,6 +2,6 @@
 
 set -e
 
-../lsdvd -Or -x dvd-pal.iso > lsdvd.r
+./lsdvd -Or -x testsuite/dvd-pal.iso > testsuite/lsdvd.r
 
-ruby lsdvd.r
+ruby testsuite/lsdvd.r

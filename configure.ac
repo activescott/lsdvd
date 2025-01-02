@@ -8,5 +8,5 @@ CFLAGS="${CFLAGS} -g"
 AC_SYS_LARGEFILE
 PKG_CHECK_MODULES([DVDREAD], [dvdread >= 4.1.3])
 PKG_CHECK_MODULES([LIBXML2], [libxml-2.0 >= 2.6.0])
-AC_CONFIG_FILES([Makefile testsuite/Makefile])
+AC_CONFIG_FILES([Makefile])
 AC_OUTPUT

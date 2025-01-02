@@ -2,10 +2,10 @@
 
 set -e
 
-../lsdvd -Op -x dvd-pal.iso > lsdvd-pal.pl
+./lsdvd -Op -x testsuite/dvd-pal.iso > testsuite/lsdvd-pal.pl
 
-perl -wc lsdvd-pal.pl
+perl -wc testsuite/lsdvd-pal.pl
 
-../lsdvd -Op -x dvd-ntsc.iso > lsdvd-ntsc.pl
+./lsdvd -Op -x testsuite/dvd-ntsc.iso > testsuite/lsdvd-ntsc.pl
 
-perl -wc lsdvd-ntsc.pl
+perl -wc testsuite/lsdvd-ntsc.pl

@@ -2,6 +2,6 @@
 
 set -e
 
-../lsdvd -Ox -x dvd-pal.iso > lsdvd.xml
+./lsdvd -Ox -x testsuite/dvd-pal.iso > testsuite/lsdvd.xml
 
-xmllint lsdvd.xml
+xmllint testsuite/lsdvd.xml
