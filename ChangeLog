@@ -1,3 +1,7 @@
+2025-01-02 0.19
+
+ * Corrected automake setup of testsuite to include scripts in tarball.
+
 2024-12-20 0.18
 
  * Simplified autoconf setup, dropped --enable-debug option.
