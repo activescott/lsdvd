@@ -5,6 +5,9 @@
             <pgc>
                 <vob file="testsuite/testdvd-format.mpeg" />
             </pgc>
+            <pgc>
+                <vob file="testsuite/testdvd-format.mpeg" />
+            </pgc>
         </titles>
     </titleset>
 </dvdauthor>

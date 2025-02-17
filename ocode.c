@@ -143,6 +143,8 @@ static void DEF_(char *name, const char *format, ...) {
 }
 
 static void HASH_(char *name) {
+        if (indef)
+                printf("%s%s", syntax->def_sep, syntax->lbreak);
         inhash = 1;
         indef = 0;
         INDENT;
