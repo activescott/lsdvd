@@ -41,15 +41,15 @@ struct Syntax perl_syntax = {
         "'%s'",           // quoteval
         "%s => ",         // def
         ",",              // def_sep
-        "our %%%s = {\n", // hash_outer
+        "our %%%s = (\n", // hash_outer
         "%s => {\n",      // hash_inner
         "{\n",            // hash_anon
-        "our @%s = [\n",  // array_outer
+        "our @%s = (\n",  // array_outer
         "%s => [\n",      // array_inner
         ",",              // adef_sep
-        "};\n",           // return_hash_outer
+        ");\n",           // return_hash_outer
         "};\n",           // return_lasthash_outer
-        "];\n",           // return_array_outer
+        ");\n",           // return_array_outer
         "}",              // return_hash_inner
         "},\n",           // return_lasthash_inner
         "]"               // return_array_inner
