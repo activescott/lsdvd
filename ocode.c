@@ -12,6 +12,7 @@
 #define START START_
 #define STOP STOP_
 
+#define HASH_ANONYMOUS NULL
 
 /* This syntax table is not used, but is helpful as a debugging aid. */
 struct Syntax debug_syntax = {
@@ -145,7 +146,7 @@ static void HASH_(char *name) {
         inhash = 1;
         indef = 0;
         INDENT;
-        if (name) {
+        if (HASH_ANONYMOUS != name) {
                 printf((_lvl ? syntax->hash_inner : syntax->hash_outer), name);
         } else {
                 printf("%s", syntax->hash_anon);
@@ -231,7 +232,7 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
         /* GENERAL */
         if (dvd_info->titles[j].enabled) {
 
-                HASH(0);
+                HASH(HASH_ANONYMOUS);
                 DEF("ix", "%d", j+1);
                 DEF("length", "%.3f", dvd_info->titles[j].general.length);
                 DEF("vts_id", "\"%.12s\"", dvd_info->titles[j].general.vts_id);
@@ -266,7 +267,7 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
                         ARRAY("audio");
                         for (i=0; i<dvd_info->titles[j].audiostream_count; i++)
                         {
-                                HASH(0);
+                                HASH(HASH_ANONYMOUS);
                                 DEF("ix", "%d", i+1);
                                 DEF("langcode", syntax->quoteval, dvd_info->titles[j].audiostreams[i].langcode);
                                 DEF("language", syntax->quoteval, dvd_info->titles[j].audiostreams[i].language);
@@ -288,7 +289,7 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
                         ARRAY("chapter");
                         for (i=0; i<dvd_info->titles[j].chapter_count; i++)
                         {
-                                HASH(0);
+                                HASH(HASH_ANONYMOUS);
                                 DEF("ix", "%d", i+1);
                                 DEF("length", "%.3f", dvd_info->titles[j].chapters[i].length);
                                 DEF("startcell", "%d", dvd_info->titles[j].chapters[i].startcell);
@@ -302,7 +303,7 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
                         ARRAY("cell");
                         for (i=0; i<dvd_info->titles[j].cell_count; i++)
                         {
-                                HASH(0);
+                                HASH(HASH_ANONYMOUS);
                                 DEF("ix", "%d", i+1);
                                 DEF("length", "%.3f", dvd_info->titles[j].cells[i].length);
 				/* added to get the size information */
@@ -318,7 +319,7 @@ void ocode_print(struct Syntax *syntax_, struct dvd_info *dvd_info) {
                         ARRAY("subp");
                         for (i=0; i<dvd_info->titles[j].subtitle_count; i++)
                         {
-                                HASH(0);
+                                HASH(HASH_ANONYMOUS);
                                 DEF("ix", "%d", i+1);
                                 DEF("langcode", syntax->quoteval, dvd_info->titles[j].subtitles[i].langcode);
                                 DEF("language", syntax->quoteval, dvd_info->titles[j].subtitles[i].language);
