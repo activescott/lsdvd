@@ -2,6 +2,10 @@
 
 set -e
 
-./lsdvd -Or -x testsuite/dvd-pal.iso > testsuite/lsdvd.r
+./lsdvd -Or -x testsuite/dvd-pal.iso > testsuite/lsdvd-pal.r
 
-ruby testsuite/lsdvd.r
+ruby testsuite/lsdvd-pal.r
+
+./lsdvd -Or -x testsuite/dvd-ntsc.iso > testsuite/lsdvd-ntsc.r
+
+ruby testsuite/lsdvd-ntsc.r

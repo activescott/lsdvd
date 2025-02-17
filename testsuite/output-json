@@ -2,6 +2,10 @@
 
 set -e
 
-./lsdvd -Oj -x testsuite/dvd-pal.iso > testsuite/lsdvd.json
+./lsdvd -Oj -x testsuite/dvd-pal.iso > testsuite/lsdvd-pal.json
 
-jq . < testsuite/lsdvd.json
+jq . < testsuite/lsdvd-pal.json
+
+./lsdvd -Oj -x testsuite/dvd-ntsc.iso > testsuite/lsdvd-ntsc.json
+
+jq . < testsuite/lsdvd-ntsc.json

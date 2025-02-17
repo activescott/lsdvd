@@ -33,10 +33,14 @@ CLEANFILES = \
  testsuite/lsdvd-ntsc.pl \
  testsuite/lsdvd-pal.pl \
  testsuite/lsdvd.debug \
- testsuite/lsdvd.json \
- testsuite/lsdvd.py \
- testsuite/lsdvd.r \
- testsuite/lsdvd.xml \
+ testsuite/lsdvd-ntsc.json \
+ testsuite/lsdvd-pal.json \
+ testsuite/lsdvd-ntsc.py \
+ testsuite/lsdvd-pal.py \
+ testsuite/lsdvd-ntsc.r \
+ testsuite/lsdvd-pal.r \
+ testsuite/lsdvd-ntsc.xml \
+ testsuite/lsdvd-pal.xml \
  testsuite/testdvd-ntsc.mpeg \
  testsuite/testdvd-ntsc.xml \
  testsuite/testdvd-pal.xml \
