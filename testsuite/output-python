@@ -2,6 +2,10 @@
 
 set -e
 
-./lsdvd -Oy -x testsuite/dvd-pal.iso > testsuite/lsdvd.py
+./lsdvd -Oy -x testsuite/dvd-pal.iso > testsuite/lsdvd-pal.py
 
-python3 testsuite/lsdvd.py
+python3 testsuite/lsdvd-pal.py
+
+./lsdvd -Oy -x testsuite/dvd-ntsc.iso > testsuite/lsdvd-ntsc.py
+
+python3 testsuite/lsdvd-ntsc.py
