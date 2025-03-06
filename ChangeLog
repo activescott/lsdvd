@@ -1,3 +1,12 @@
+2025-03-06 0.20
+
+ * Adjusted use of libdvdread to log to stderr not stdout, to avoid
+   generating invalid json, xml, etc when not supporting encrypted
+   DVD.
+ * Fixed JSON/Perl/Python formatting error for multitrack DVDs.
+ * Extended test suite to check both PAL and NTSC for every format.
+ * Improved and corrected perl output.
+
 2025-01-02 0.19
 
  * Corrected automake setup of testsuite to include scripts in tarball.

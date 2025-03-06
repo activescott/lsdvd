@@ -1,4 +1,4 @@
-AC_INIT([lsdvd], [0.19])
+AC_INIT([lsdvd], [0.20])
 AM_INIT_AUTOMAKE([foreign])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES([yes])])
 AC_PROG_CC
