@@ -1,3 +1,8 @@
+2025-12-02 0.21
+ * Corrected python self test.
+ * Migrated to newer API methods to work with newer libxml.  Tested
+   with libxml >= 2.9.
+
 2025-03-06 0.20
 
  * Adjusted use of libdvdread to log to stderr not stdout, to avoid

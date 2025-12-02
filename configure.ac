@@ -1,4 +1,4 @@
-AC_INIT([lsdvd], [0.20])
+AC_INIT([lsdvd], [0.21])
 AM_INIT_AUTOMAKE([foreign])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES([yes])])
 AC_PROG_CC
@@ -7,6 +7,6 @@ AS_IF([test "x$GCC" = "xyes"],
 CFLAGS="${CFLAGS} -g"
 AC_SYS_LARGEFILE
 PKG_CHECK_MODULES([DVDREAD], [dvdread >= 4.1.3])
-PKG_CHECK_MODULES([LIBXML2], [libxml-2.0 >= 2.6.0])
+PKG_CHECK_MODULES([LIBXML2], [libxml-2.0 >= 2.9.0])
 AC_CONFIG_FILES([Makefile])
 AC_OUTPUT
