@@ -42,7 +42,7 @@ ConvertInput(const char *in, const char *encoding)
 	outbuf = xmlBufferCreate();
 
 	if (inbuf == NULL || outbuf == NULL) {
-		printf("ConvertInput: no mem\n");
+		printf("ConvertInput: unable to allocate memory\n");
 		if (inbuf) xmlBufferFree(inbuf);
 		if (outbuf) xmlBufferFree(outbuf);
 		xmlCharEncCloseFunc(handler);
@@ -51,7 +51,7 @@ ConvertInput(const char *in, const char *encoding)
 
 	ret = xmlCharEncInFunc(handler, outbuf, inbuf);
 	if (ret < 0) {
-		printf("ConvertInput: conversion wasn't successful.\n");
+		printf("ConvertInput: charset encoding conversion failed.\n");
 		xmlBufferFree(inbuf);
 		xmlBufferFree(outbuf);
 		xmlCharEncCloseFunc(handler);
