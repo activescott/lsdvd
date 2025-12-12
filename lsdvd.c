@@ -506,6 +506,42 @@ int main(int argc, char *argv[])
 				vts_ttn = ifo_zero->tt_srpt->title[j].vts_ttn;
 				vmgi_mat = ifo_zero->vmgi_mat;
 				title_set_nr = ifo_zero->tt_srpt->title[j].title_set_nr;
+
+				/* Handle titles with invalid vts_ttn (must be >= 1) */
+				if (vts_ttn == 0) {
+					fprintf(stderr, "Title %d has invalid vts_ttn, collecting limited info\n", j+1);
+					/* Collect what we can without needing pgc */
+					dvd_info.titles[j].general.vts_id = vtsi_mat->vts_identifier;
+					dvd_info.titles[j].chapter_count_reported = ifo_zero->tt_srpt->title[j].nr_of_ptts;
+					dvd_info.titles[j].general.length = 0;
+					dvd_info.titles[j].general.playback_time.hour = 0;
+					dvd_info.titles[j].general.playback_time.minute = 0;
+					dvd_info.titles[j].general.playback_time.second = 0;
+					dvd_info.titles[j].general.playback_time.usec = 0;
+					dvd_info.titles[j].chapter_count = 0;
+					dvd_info.titles[j].cell_count = 0;
+					dvd_info.titles[j].audiostream_count_reported = vtsi_mat->nr_of_vts_audio_streams;
+					dvd_info.titles[j].audiostream_count = 0;
+					dvd_info.titles[j].subtitle_count_reported = vtsi_mat->nr_of_vts_subp_streams;
+					dvd_info.titles[j].subtitle_count = 0;
+					if (opt_n) {
+						dvd_info.titles[j].angle_count = ifo_zero->tt_srpt->title[j].nr_of_angles;
+					}
+					if (opt_v) {
+						dvd_info.titles[j].parameter.vts = title_set_nr;
+						dvd_info.titles[j].parameter.ttn = vts_ttn;
+						dvd_info.titles[j].parameter.format = video_format[video_attr->video_format];
+						dvd_info.titles[j].parameter.aspect = aspect_ratio[video_attr->display_aspect_ratio];
+						dvd_info.titles[j].parameter.width = video_width[video_attr->picture_size];
+						if (0 <= video_attr->video_format && video_attr->video_format < 2) {
+							dvd_info.titles[j].parameter.height = video_height[video_attr->video_format][video_attr->picture_size];
+						}
+						dvd_info.titles[j].parameter.df = permitted_df[video_attr->permitted_df];
+						dvd_info.titles[j].parameter.fps = 0; /* Unknown without pgc */
+					}
+					continue;
+				}
+
 				pgc = vts_pgcit->pgci_srp[ifo[title_set_nr]->vts_ptt_srpt->title[vts_ttn - 1].ptt[0].pgcn - 1].pgc;
 				dvd_info.titles[j].general.vts_id = vtsi_mat->vts_identifier;
 				dvd_info.titles[j].chapter_count_reported = ifo_zero->tt_srpt->title[j].nr_of_ptts;
